@@ -26,7 +26,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-2 text-sm text-white/75">
             <li><a href={waLink("Halo Agung Edukasi, saya ingin bertanya tentang program.")} className="hover:text-white">WhatsApp {SITE.waTampil[0]}</a></li>
             <li><a href={`mailto:${SITE.email}`} className="hover:text-white">{SITE.email}</a></li>
-            <li>Instagram dan TikTok @{SITE.ig}</li>
+            <li><a href={SITE.igUrl} className="hover:text-white">Instagram dan TikTok @{SITE.ig}</a></li>
             <li className="leading-relaxed">{SITE.alamat}</li>
           </ul>
         </div>

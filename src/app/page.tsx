@@ -3,6 +3,7 @@ import ProgramCard from "@/components/ProgramCard";
 import { PROGRAMS, KATEGORI_LIST } from "@/lib/programs";
 import HeroTickets from "@/components/HeroTickets";
 import Testimoni from "@/components/Testimoni";
+import LogoMitra from "@/components/LogoMitra";
 import { SITE, waLink } from "@/lib/site";
 
 const UNGGULAN = [
@@ -79,11 +80,7 @@ export default function Beranda() {
 
       <section className="wrap py-16">
         <h2 className="h2">Lembaga yang sudah bersama kami</h2>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="grid h-20 place-items-center rounded-2xl border-2 border-dashed border-laut/20 text-xs text-laut/50">Logo lembaga menyusul</div>
-          ))}
-        </div>
+        <div className="mt-8"><LogoMitra /></div>
       </section>
 
       <Testimoni />

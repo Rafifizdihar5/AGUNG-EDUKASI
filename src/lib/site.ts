@@ -8,6 +8,7 @@ export const SITE = {
   waKedua: "6282132615158",
   email: "agungedukasi07@gmail.com",
   ig: "Agungeducation",
+  igUrl: "https://www.instagram.com/agungeducation/",
   alamat: "Ruko Singhasari Utama Kav. 8, Jl. Kertanegara No. 103, Candirenggo, Singosari, Kab. Malang",
   stat: { lembaga: "100+", event: "100+", program: "17" },
 };

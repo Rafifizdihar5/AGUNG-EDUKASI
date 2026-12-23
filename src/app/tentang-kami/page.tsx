@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
+import LogoMitra from "@/components/LogoMitra";
 
 export const metadata: Metadata = { title: "Tentang Kami", description: "Agung Edukasi adalah fasilitator outing class dan edukasi luar kelas di Malang Raya, dipercaya lebih dari 100 lembaga dan telah menyelenggarakan 100+ event." };
 
@@ -39,7 +40,7 @@ export default function Tentang() {
 
       <h2 className="mt-12 text-xl font-extrabold">Rekam jejak dan mitra</h2>
       <p className="mt-3 text-laut/80">Lebih dari {SITE.stat.event} event sudah kami selenggarakan untuk {SITE.stat.lembaga} lembaga.</p>
-      <p className="mt-4 rounded-2xl border-2 border-dashed border-laut/20 p-5 text-sm text-laut/60">Daftar event dan logo instansi mitra akan ditampilkan setelah datanya dikirim.</p>
+      <div className="mt-8"><LogoMitra /></div>
     </div>
   );
 }
