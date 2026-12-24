@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Kontak", description: "Hubungi Agung
 export default function Kontak() {
   return (
     <div className="wrap py-12">
-      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Kontak</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-5xl">Kontak</h1>
       <p className="mt-3 max-w-2xl text-laut/75">Layanan berfokus di Malang Raya. Untuk kegiatan di luar wilayah, konsultasikan dulu lewat WhatsApp.</p>
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <div className="space-y-4">

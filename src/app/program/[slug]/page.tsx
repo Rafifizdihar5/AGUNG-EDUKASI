@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPrograms, getProgram } from "@/lib/data";
 import ProgramCover from "@/components/ProgramCover";
+import AksiProgram from "@/components/AksiProgram";
 import { rupiah, waLink } from "@/lib/site";
 
 export const revalidate = 60;
@@ -25,7 +26,7 @@ export default async function DetailProgram({ params }: { params: { slug: string
         <div>
           <div className="overflow-hidden rounded-3xl"><ProgramCover program={x} className="h-64 sm:h-80" /></div>
           <p className="mt-6 text-sm font-semibold text-langit">{x.kategori}</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">{x.nama}</h1>
+          <h1 className="mt-1 text-3xl font-black tracking-tight sm:text-5xl">{x.nama}</h1>
           <p className="mt-3 text-lg text-laut/80">{x.ringkas}</p>
 
           <h2 className="mt-10 text-xl font-extrabold">Aktivitas</h2>
@@ -50,6 +51,7 @@ export default async function DetailProgram({ params }: { params: { slug: string
             <div className="flex justify-between"><dt className="text-laut/60">Jenis</dt><dd className="font-bold">{x.jenis}</dd></div>
           </dl>
           <Link href={`/booking?program=${x.slug}`} className="btn-primary mt-6 w-full">Ajukan booking</Link>
+          <AksiProgram slug={x.slug} />
           <a href={waLink(`Halo Agung Edukasi, saya ingin bertanya tentang program ${x.nama}.`)} className="btn-ghost mt-3 w-full">Tanya via WhatsApp</a>
           <p className="mt-4 text-xs leading-relaxed text-laut/60">Pengajuan belum final. Pembayaran (DP atau pelunasan) dikoordinasikan lewat WhatsApp resmi setelah jadwal disetujui admin.</p>
         </aside>

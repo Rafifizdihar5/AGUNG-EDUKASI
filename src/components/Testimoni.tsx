@@ -1,11 +1,12 @@
 import { TULISAN, VIDEO } from "@/lib/testimoni";
 import VideoCard from "./VideoCard";
+import Reveal from "./Reveal";
 import { SITE } from "@/lib/site";
 
 export default function Testimoni() {
   return (
     <section className="wrap py-8">
-      <h2 className="h2">Cerita dari sekolah, komunitas, dan mitra</h2>
+      <Reveal><h2 className="h2">Cerita dari sekolah, komunitas, dan mitra</h2></Reveal>
 
       <h3 className="mt-8 text-lg font-extrabold">Kata mereka</h3>
       <div className="mt-4 grid gap-5 md:grid-cols-3">
@@ -23,7 +24,7 @@ export default function Testimoni() {
       <div className="mt-4 grid gap-5 md:grid-cols-2">
         {VIDEO.length === 0
           ? [1, 2].map((n) => <div key={n} className="grid aspect-video place-items-center rounded-3xl border-2 border-dashed border-laut/20 text-sm text-laut/60">Video testimoni akan tampil di sini.</div>)
-          : VIDEO.map((v) => <VideoCard key={v.id} v={v} />)}
+          : VIDEO.map((v, i) => <Reveal key={v.id} delay={(i % 2) * 100}><VideoCard v={v} /></Reveal>)}
       </div>
       <p className="mt-6 text-sm text-laut/75">
         Sebagian video berupa recap kegiatan. Untuk dokumentasi yang lebih lengkap, lihat{" "}

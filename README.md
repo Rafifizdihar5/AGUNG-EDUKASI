@@ -38,3 +38,9 @@ Isi `src/lib/testimoni.ts`: `TULISAN` untuk testimoni teks, `VIDEO` untuk video 
 
 Tanpa kunci Supabase, website tetap tampil memakai data bawaan `src/lib/programs.ts`.
 Setelah program ada di database, perubahan dari admin tampil di website dalam sekitar 1 menit.
+
+# Tahap 2.5: Pembaruan UI/UX interaktif
+- Font: Nunito (judul) dan DM Sans (isi) dimuat dari Google Fonts.
+- Gerak: semua animasi memakai satu keluarga easing (lihat variabel `--ease-out` di `globals.css`) dan mati otomatis bila perangkat memilih "reduced motion".
+- Rencana kunjungan: pengunjung memilih beberapa program (tombol +), disimpan di perangkatnya, lalu dibawa ke halaman booking.
+- Pop-up: lihat cepat program, laci rencana, notifikasi singkat, dan gelembung bantuan WhatsApp (muncul sekali per sesi).

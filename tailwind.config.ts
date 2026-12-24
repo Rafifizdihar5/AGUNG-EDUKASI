@@ -11,7 +11,8 @@ const config: Config = {
         telaga: "#22B8E8",
       },
       fontFamily: {
-        sans: ['ui-rounded', '"SF Pro Rounded"', 'Nunito', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['"DM Sans"', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['Nunito', 'ui-rounded', '"SF Pro Rounded"', 'system-ui', 'sans-serif'],
       },
     },
   },

@@ -13,7 +13,7 @@ const MISI = [
 export default function Tentang() {
   return (
     <div className="wrap max-w-3xl py-12">
-      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Tentang Agung Edukasi</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-5xl">Tentang Agung Edukasi</h1>
       <p className="mt-5 text-lg leading-relaxed text-laut/80">
         Agung Edukasi adalah program edukasi dan event organizer yang memfasilitasi outing class serta kegiatan belajar di luar kelas. Kami berbasis di Singosari, Kabupaten Malang, dan melayani Malang Raya. Untuk permintaan di luar wilayah, silakan konsultasi lewat WhatsApp.
       </p>
