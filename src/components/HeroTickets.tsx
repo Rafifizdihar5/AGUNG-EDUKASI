@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { KATEGORI_LIST, KATEGORI_META, PROGRAMS } from "@/lib/programs";
+import { KATEGORI_LIST, KATEGORI_META } from "@/lib/programs";
 
 const ROT = [-5, 3, -3, 5];
 
-export default function HeroTickets() {
+export default function HeroTickets({ jumlah }: { jumlah: Record<string, number> }) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [aktif, setAktif] = useState<number | null>(null);
 
@@ -18,7 +18,7 @@ export default function HeroTickets() {
   return (
     <div className="relative mx-auto h-[26rem] w-full max-w-sm" onMouseMove={gerak} onMouseLeave={() => { setPos({ x: 0, y: 0 }); setAktif(null); }}>
       {KATEGORI_LIST.map((k, i) => {
-        const jml = PROGRAMS.filter((p) => p.kategori === k).length;
+        const jml = jumlah[k] ?? 0;
         const depth = (i + 1) * 5;
         const hover = aktif === i;
         const transform = hover

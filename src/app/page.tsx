@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ProgramCard from "@/components/ProgramCard";
-import { PROGRAMS, KATEGORI_LIST } from "@/lib/programs";
+import { KATEGORI_LIST } from "@/lib/programs";
+import { getPrograms } from "@/lib/data";
 import HeroTickets from "@/components/HeroTickets";
 import Testimoni from "@/components/Testimoni";
 import LogoMitra from "@/components/LogoMitra";
@@ -13,8 +14,12 @@ const UNGGULAN = [
 ];
 const SOROTAN = ["kedok-ombo", "edutrain-mcc", "teknologi-robotic", "explore-singhasari", "rri", "teknologi-coding-ai"];
 
-export default function Beranda() {
-  const sorotan = SOROTAN.map((s) => PROGRAMS.find((x) => x.slug === s)!);
+export const revalidate = 60;
+
+export default async function Beranda() {
+  const programs = await getPrograms();
+  const sorotan = SOROTAN.map((s) => programs.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => !!x);
+  const jumlah = Object.fromEntries(KATEGORI_LIST.map((k) => [k, programs.filter((x) => x.kategori === k).length]));
   return (
     <>
       <section className="relative overflow-hidden bg-gradient-to-b from-embun to-white">
@@ -32,7 +37,7 @@ export default function Beranda() {
             </div>
             <p className="mt-5 text-sm text-laut/70">Pembayaran dikoordinasikan lewat WhatsApp setelah jadwal disetujui.</p>
           </div>
-          <HeroTickets />
+          <HeroTickets jumlah={jumlah} />
         </div>
       </section>
 

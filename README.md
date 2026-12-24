@@ -24,3 +24,17 @@ Program tanpa foto otomatis tampil sebagai sampul tipografi biru.
 
 ## Testimoni
 Isi `src/lib/testimoni.ts`: `TULISAN` untuk testimoni teks, `VIDEO` untuk video (YouTube, Google Drive, atau .mp4).
+
+# Tahap 2: Database, login admin, CRUD program
+
+## Setup Supabase (sekali saja, sekitar 10 menit)
+1. Supabase > New project (catat password database, simpan).
+2. SQL Editor > New query > tempel isi `supabase/schema.sql` > ganti `GANTI_DENGAN_EMAIL_ADMIN@gmail.com` dengan email admin > Run.
+3. Authentication > Users > Add user > buat user dengan email yang sama + kata sandi kuat (centang Auto Confirm).
+4. Authentication > Sign In / Providers > matikan **Allow new users to sign up** (agar hanya admin yang bisa masuk).
+5. Project Settings > API: salin **Project URL** dan **anon / publishable key**.
+6. Vercel > Project > Settings > Environment Variables: isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`, lalu Redeploy.
+7. Buka `/admin/login`, masuk, lalu di Program klik **Impor 17 program awal**.
+
+Tanpa kunci Supabase, website tetap tampil memakai data bawaan `src/lib/programs.ts`.
+Setelah program ada di database, perubahan dari admin tampil di website dalam sekitar 1 menit.

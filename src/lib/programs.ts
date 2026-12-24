@@ -7,6 +7,7 @@ export type Kategori =
 export interface Program {
   slug: string; nama: string; kategori: Kategori; harga: number; durasi: string;
   lokasi: string; jenis: string; ringkas: string; aktivitas: string[]; catatan: string[];
+  id?: string; fotoUrl?: string; published?: boolean; urutan?: number;
 }
 
 export const KATEGORI_META: Record<Kategori, { grad: string; pendek: string }> = {

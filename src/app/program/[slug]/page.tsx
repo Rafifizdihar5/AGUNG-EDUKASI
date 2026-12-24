@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PROGRAMS, getProgram } from "@/lib/programs";
+import { getPrograms, getProgram } from "@/lib/data";
 import ProgramCover from "@/components/ProgramCover";
 import { rupiah, waLink } from "@/lib/site";
 
-export function generateStaticParams() { return PROGRAMS.map((x) => ({ slug: x.slug })); }
+export const revalidate = 60;
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const x = getProgram(params.slug);
+export async function generateStaticParams() { return (await getPrograms()).map((x) => ({ slug: x.slug })); }
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const x = await getProgram(params.slug);
   if (!x) return {};
   return { title: `${x.nama} – Program Edukasi`, description: `${x.ringkas} ${rupiah(x.harga)} per peserta, durasi ${x.durasi}. Terbuka untuk PAUD hingga mahasiswa dan umum.` };
 }
 
-export default function DetailProgram({ params }: { params: { slug: string } }) {
-  const x = getProgram(params.slug);
+export default async function DetailProgram({ params }: { params: { slug: string } }) {
+  const x = await getProgram(params.slug);
   if (!x) notFound();
   return (
     <div className="wrap py-10">

@@ -2,8 +2,8 @@ import { FOTO_ADA, KATEGORI_META, type Program } from "@/lib/programs";
 
 export default function ProgramCover({ program: x, className = "h-44" }: { program: Program; className?: string }) {
   const meta = KATEGORI_META[x.kategori];
-  const foto = FOTO_ADA.has(x.slug);
-  const bg = foto ? `url(/program/${x.slug}.jpg), ${meta.grad}` : meta.grad;
+  const foto = x.fotoUrl ?? (FOTO_ADA.has(x.slug) ? `/program/${x.slug}.jpg` : null);
+  const bg = foto ? `url(${foto}), ${meta.grad}` : meta.grad;
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ backgroundImage: bg, backgroundSize: "cover", backgroundPosition: "center" }}>
       {!foto && (
