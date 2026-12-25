@@ -93,3 +93,45 @@ export async function imporAwal() {
   segarkan();
   redirect(error ? `/admin/program?error=${encodeURIComponent(error.message)}` : "/admin/program?ok=diimpor");
 }
+
+// ---------- Tahap 3: booking & kalender ----------
+function kembali(fd: FormData, ok?: string, error?: string): never {
+  const dasar = String(fd.get("balik") ?? "/admin/booking");
+  const aman = dasar.startsWith("/admin/") ? dasar : "/admin/booking";
+  const u = new URL(aman, "http://x");
+  if (ok) u.searchParams.set("ok", ok); else u.searchParams.delete("ok");
+  if (error) u.searchParams.set("error", error); else u.searchParams.delete("error");
+  redirect(u.pathname + u.search);
+}
+
+export async function setujuiBooking(fd: FormData) {
+  const sb = await butuhAdmin();
+  const { data, error } = await sb.rpc("setujui_booking", { bid: String(fd.get("id")) });
+  if (error) kembali(fd, undefined, error.message);
+  revalidatePath("/admin", "layout");
+  kembali(fd, `Disetujui. Kode booking: ${data}`);
+}
+
+export async function tolakBooking(fd: FormData) {
+  const sb = await butuhAdmin();
+  const { error } = await sb.rpc("tolak_booking", { bid: String(fd.get("id")) });
+  if (error) kembali(fd, undefined, error.message);
+  revalidatePath("/admin", "layout");
+  kembali(fd, "Permintaan ditolak.");
+}
+
+export async function ubahPembayaran(fd: FormData) {
+  const sb = await butuhAdmin();
+  const { error } = await sb.rpc("ubah_pembayaran", { bid: String(fd.get("id")), st: String(fd.get("status")), cat: String(fd.get("catatan") ?? "") });
+  if (error) kembali(fd, undefined, error.message);
+  revalidatePath("/admin", "layout");
+  kembali(fd, "Status pembayaran diperbarui.");
+}
+
+export async function aturTanggal(fd: FormData) {
+  const sb = await butuhAdmin();
+  const { error } = await sb.rpc("atur_tanggal", { tgl: String(fd.get("tanggal")), st: String(fd.get("status")), cat: String(fd.get("catatan") ?? "") });
+  if (error) kembali(fd, undefined, error.message);
+  revalidatePath("/admin", "layout");
+  kembali(fd, "Aturan tanggal disimpan.");
+}

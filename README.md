@@ -44,3 +44,21 @@ Setelah program ada di database, perubahan dari admin tampil di website dalam se
 - Gerak: semua animasi memakai satu keluarga easing (lihat variabel `--ease-out` di `globals.css`) dan mati otomatis bila perangkat memilih "reduced motion".
 - Rencana kunjungan: pengunjung memilih beberapa program (tombol +), disimpan di perangkatnya, lalu dibawa ke halaman booking.
 - Pop-up: lihat cepat program, laci rencana, notifikasi singkat, dan gelembung bantuan WhatsApp (muncul sekali per sesi).
+
+# Tahap 3: Kalender, kuota, booking, dan persetujuan
+
+## Setup (sekali, setelah Tahap 2 jalan)
+1. Supabase > SQL Editor > New query > tempel isi `supabase/tahap3.sql` > Run.
+2. Supabase > Project Settings > API: salin **service_role / secret key**. Kunci ini RAHASIA.
+3. Vercel > Settings > Environment Variables: tambah `SUPABASE_SERVICE_ROLE_KEY` (jangan pakai awalan NEXT_PUBLIC dan jangan dibagikan), lalu Redeploy.
+
+Tanpa kunci itu, form booking tetap jalan dalam mode demo (tidak menyimpan, langsung ke WhatsApp).
+
+## Aturan bisnis yang dijaga database
+- Maksimal 300 peserta per tanggal. Hanya booking berstatus **Deal** (dan belum "Dibatalkan") yang memotong kuota.
+- Pengajuan dari form masuk **Antrean (pending)** dan tidak mengunci kuota.
+- **Setujui** mengecek kuota (dengan penguncian per tanggal agar tidak bentrok), menerbitkan kode `AE-YYYYMMDD-001`, lalu memindahkan ke Booking Deal.
+- Status pembayaran: Belum bayar, DP, Lunas, Dibatalkan, lengkap dengan riwayat waktu. "Dibatalkan" membebaskan kuota.
+- Tanggal bisa ditandai Penuh atau Tutup dari `/admin/kalender`.
+- Data kontak PIC tidak bisa dibaca publik. Publik hanya mendapat angka kuota per tanggal.
+- Anti-spam: kolom jebakan, jeda minimal 3 detik, dan maksimal 3 pengajuan pending per nomor WhatsApp per 24 jam.

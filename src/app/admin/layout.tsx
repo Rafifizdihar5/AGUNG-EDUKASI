@@ -15,6 +15,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="wrap flex h-14 items-center justify-between text-sm font-semibold">
             <nav aria-label="Menu admin" className="flex gap-5">
               <Link href="/admin" className="hover:text-langit">Ringkasan</Link>
+              <Link href="/admin/booking" className="hover:text-langit">Booking</Link>
+              <Link href="/admin/kalender" className="hover:text-langit">Kalender</Link>
               <Link href="/admin/program" className="hover:text-langit">Program</Link>
               <Link href="/" className="text-laut/60 hover:text-langit">Lihat website</Link>
             </nav>
