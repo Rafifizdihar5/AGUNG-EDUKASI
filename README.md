@@ -55,7 +55,7 @@ Setelah program ada di database, perubahan dari admin tampil di website dalam se
 Tanpa kunci itu, form booking tetap jalan dalam mode demo (tidak menyimpan, langsung ke WhatsApp).
 
 ## Aturan bisnis yang dijaga database
-- Maksimal 300 peserta per tanggal. Hanya booking berstatus **Deal** (dan belum "Dibatalkan") yang memotong kuota.
+- Maksimal 1.000 peserta per tanggal (ubah angkanya di tabel `pengaturan`, baris `kuota_harian`). Jumlah peserta diisi per program dan dijumlahkan. Hanya booking berstatus **Deal** (dan belum "Dibatalkan") yang memotong kuota.
 - Pengajuan dari form masuk **Antrean (pending)** dan tidak mengunci kuota.
 - **Setujui** mengecek kuota (dengan penguncian per tanggal agar tidak bentrok), menerbitkan kode `AE-YYYYMMDD-001`, lalu memindahkan ke Booking Deal.
 - Status pembayaran: Belum bayar, DP, Lunas, Dibatalkan, lengkap dengan riwayat waktu. "Dibatalkan" membebaskan kuota.
@@ -67,3 +67,19 @@ Tanpa kunci itu, form booking tetap jalan dalam mode demo (tidak menyimpan, lang
 1. Buka `/admin/diagnosa` (setelah login) dan perbaiki item bertanda ✗ dari atas ke bawah.
 2. Variabel berawalan `NEXT_PUBLIC_` ditanam saat build. Setelah mengubahnya di Vercel, wajib **Redeploy**.
 3. Penyebab pasti ada di Vercel > Logs > Runtime. Cari kode digest yang tampil di layar.
+
+# Pembaruan: peserta per program, kapasitas 1.000, admin tambahan
+
+## Yang perlu dijalankan
+1. Supabase > SQL Editor > jalankan ulang `supabase/tahap3.sql` (aman diulang; data lama tetap ada). Ini menambah kolom peserta per program dan mengubah kapasitas harian menjadi 1.000.
+2. Upload kode terbaru ke GitHub, Vercel akan deploy otomatis.
+
+## Mengubah kapasitas harian
+Tabel `pengaturan`, baris `kuota_harian`. Contoh: `update public.pengaturan set nilai = 800 where nama = 'kuota_harian';`
+
+## Menambah admin dashboard (butuh EMAIL, bukan nomor telepon)
+1. Supabase > Authentication > Users > Add user (email + kata sandi, centang Auto Confirm).
+2. SQL Editor: `insert into public.admins (email) values ('email-admin-baru@gmail.com');`
+
+## Kontak WhatsApp admin tambahan
+Diatur di `src/lib/site.ts` pada `adminTambahan` (saat ini Rafif, 0812 5203 9429).

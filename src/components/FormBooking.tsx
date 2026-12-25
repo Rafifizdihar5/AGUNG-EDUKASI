@@ -5,17 +5,36 @@ import { useApp } from "./AppProvider";
 import Kalender from "./Kalender";
 import Icon from "./Icon";
 import { JENJANG, KUOTA_MAKS, tanggalPanjang } from "@/lib/booking";
-import { rupiah } from "@/lib/site";
+import { SITE, rupiah } from "@/lib/site";
 import { ajukanBooking, type Hasil } from "@/app/booking/actions";
 
 const LANGKAH = ["Program dan jadwal", "Data lembaga", "Tinjau dan kirim"];
 const kosong = { lembaga: "", alamat: "", pic: "", wa: "", jenjang: "", email: "", catatan: "" };
 const input = "mt-1 min-h-[48px] w-full rounded-xl border-2 border-laut/15 bg-white px-3 font-normal transition focus:border-langit aria-[invalid=true]:border-red-500";
+const angka = (v: string) => (/^\d+$/.test(v) ? parseInt(v, 10) : 0);
+const hariLengkap = (iso: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "full", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+const ribuan = (n: number) => new Intl.NumberFormat("id-ID").format(n);
+
+function Kartu({ ikon, judul, onEdit, editLabel, children }: { ikon: string; judul: string; onEdit: () => void; editLabel: string; children: React.ReactNode }) {
+  return (
+    <section className="overflow-hidden rounded-3xl border border-laut/10 bg-white shadow-sm">
+      <header className="flex items-center justify-between gap-3 border-b border-laut/10 bg-awan px-5 py-3.5">
+        <h3 className="flex items-center gap-2.5 font-display text-base font-black"><span className="grid h-8 w-8 place-items-center rounded-xl bg-embun text-langit"><Icon name={ikon} className="h-4 w-4" /></span>{judul}</h3>
+        <button type="button" onClick={onEdit} aria-label={editLabel} title={editLabel} className="icon-btn h-10 w-10 border border-laut/15 bg-white text-laut/70 hover:border-langit hover:text-langit"><Icon name="edit" className="h-4 w-4" /></button>
+      </header>
+      <div className="p-5">{children}</div>
+    </section>
+  );
+}
+const Baris = ({ k, v, penuh }: { k: string; v: string; penuh?: boolean }) => (
+  <div className={penuh ? "sm:col-span-2" : ""}><dt className="text-xs font-semibold text-laut/55">{k}</dt><dd className="mt-0.5 break-words text-sm font-bold">{v || "-"}</dd></div>
+);
 
 export default function FormBooking({ awal }: { awal: string[] }) {
   const { programs, plan, toggle, tambahBanyak, clear } = useApp();
   const [langkah, setLangkah] = useState(1);
-  const [pax, setPax] = useState("");
+  const [paxMap, setPaxMap] = useState<Record<string, string>>({});
+  const [kuota, setKuota] = useState(KUOTA_MAKS);
   const [tanggal, setTanggal] = useState("");
   const [d, setD] = useState(kosong);
   const [galat, setGalat] = useState<Record<string, string>>({});
@@ -29,16 +48,22 @@ export default function FormBooking({ awal }: { awal: string[] }) {
   const jebakan = useRef<HTMLInputElement>(null);
 
   useEffect(() => { t0.current = Date.now(); if (awal.length) tambahBanyak(awal); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
-  const paxN = Number(pax) || 0;
-  const estimasi = useMemo(() => plan.reduce((a, p) => a + p.harga, 0) * paxN, [plan, paxN]);
+
+  const paxDari = (slug: string) => angka(paxMap[slug] ?? "");
+  const total = useMemo(() => plan.reduce((a, p) => a + angka(paxMap[p.slug] ?? ""), 0), [plan, paxMap]);
+  const estimasi = useMemo(() => plan.reduce((a, p) => a + p.harga * angka(paxMap[p.slug] ?? ""), 0), [plan, paxMap]);
   const kategori = useMemo(() => Array.from(new Set(programs.map((p) => p.kategori))), [programs]);
+  const lewat = total > kuota;
+  const persen = Math.min(100, (total / kuota) * 100);
   const set = (k: keyof typeof kosong) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setD({ ...d, [k]: e.target.value }); if (galat[k]) setGalat({ ...galat, [k]: "" }); };
 
   function ke(n: number) { setLangkah(n); setHasil(null); atas.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  function samakan() { const acuan = plan.map((p) => paxMap[p.slug]).find((v) => angka(v ?? "") > 0); if (!acuan) return; setPaxMap(Object.fromEntries(plan.map((p) => [p.slug, acuan]))); setGalat({ ...galat, pax: "" }); }
   function lanjut1() {
     const g: Record<string, string> = {};
     if (plan.length === 0) g.program = "Pilih minimal satu program.";
-    if (!(paxN >= 1 && paxN <= KUOTA_MAKS)) g.pax = `Isi jumlah peserta 1 sampai ${KUOTA_MAKS}.`;
+    else if (plan.some((p) => paxDari(p.slug) < 1)) g.pax = "Isi jumlah peserta (minimal 1) untuk setiap program.";
+    else if (lewat) g.pax = `Total peserta ${ribuan(total)} melebihi batas ${ribuan(kuota)} per hari. Kurangi jumlah peserta atau ajukan di tanggal terpisah.`;
     if (!tanggal) g.tanggal = "Pilih tanggal kegiatan.";
     setGalat(g); if (Object.keys(g).length === 0) ke(2);
   }
@@ -54,8 +79,8 @@ export default function FormBooking({ awal }: { awal: string[] }) {
   }
   function kirim() {
     const fd = new FormData();
-    plan.forEach((p) => fd.append("program", p.slug));
-    Object.entries({ ...d, pax, tanggal }).forEach(([k, v]) => fd.set(k, v));
+    plan.forEach((p) => { fd.append("program", p.slug); fd.set(`pax_${p.slug}`, String(paxDari(p.slug))); });
+    Object.entries({ ...d, tanggal }).forEach(([k, v]) => fd.set(k, v));
     fd.set("t0", String(t0.current)); fd.set("website", jebakan.current?.value ?? "");
     mulai(async () => {
       const r = await ajukanBooking(fd);
@@ -79,18 +104,21 @@ export default function FormBooking({ awal }: { awal: string[] }) {
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-langit text-white"><Icon name="check" className="h-8 w-8" /></span>
         <h2 className="mt-4 text-2xl font-black">Pengajuan terkirim</h2>
         <p className="mt-2 text-laut/75">{hasil.tersimpan ? "Permintaanmu masuk antrean admin." : "Mode demo: pengajuan belum tersimpan di sistem."} Pengajuan ini <strong>belum final</strong> sampai admin menyetujui lewat WhatsApp.</p>
-        <dl className="mt-5 space-y-2 rounded-2xl bg-awan p-4 text-left text-sm">
-          {[["Lembaga", r.lembaga], ["PIC", r.pic], ["Program", r.program.join(", ")], ["Tanggal", tanggalPanjang(r.tanggal)], ["Peserta", `${r.pax} pax`]].map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-4"><dt className="text-laut/60">{k}</dt><dd className="text-right font-bold">{v}</dd></div>
-          ))}
-        </dl>
+        <div className="mt-5 rounded-2xl bg-awan p-4 text-left text-sm">
+          <p className="font-black">{r.lembaga}</p>
+          <p className="text-laut/65">{hariLengkap(r.tanggal)} · PIC {r.pic}</p>
+          <ul className="mt-3 divide-y divide-laut/10">{r.program.map((x) => <li key={x.nama} className="flex justify-between gap-4 py-2"><span>{x.nama}</span><span className="shrink-0 font-bold">{ribuan(x.pax)} pax</span></li>)}</ul>
+          <p className="mt-2 flex justify-between border-t-2 border-laut/15 pt-3 font-black"><span>Total peserta</span><span>{ribuan(r.total)} pax</span></p>
+        </div>
         <a href={hasil.waUrl} className="btn-primary mt-6 w-full">Lanjut ke WhatsApp admin</a>
-        <p className="mt-3 text-sm text-laut/60" aria-live="polite">{batal ? "Pengalihan otomatis dibatalkan." : `Mengalihkan ke WhatsApp dalam ${detik} detik. `}{!batal && <button onClick={() => setBatal(true)} className="font-bold text-langit underline">Batalkan</button>}</p>
+        <a href={hasil.waUrlRafif} className="btn-ghost mt-3 w-full">Hubungi {SITE.adminTambahan.nama} ({SITE.adminTambahan.tampil})</a>
+        <p className="mt-3 text-sm text-laut/60" aria-live="polite">{batal ? "Pengalihan otomatis dibatalkan." : `Mengalihkan ke WhatsApp admin dalam ${detik} detik. `}{!batal && <button onClick={() => setBatal(true)} className="font-bold text-langit underline">Batalkan</button>}</p>
         <p className="mt-4 text-xs text-laut/55">Pembayaran (DP atau pelunasan) dikoordinasikan lewat WhatsApp setelah jadwal disetujui.</p>
       </div>
     );
   }
 
+  const tinjau = langkah === 3;
   return (
     <div ref={atas} className="scroll-mt-24">
       <ol className="mb-8 flex items-center gap-2" aria-label="Langkah pengajuan">
@@ -107,10 +135,10 @@ export default function FormBooking({ awal }: { awal: string[] }) {
 
       {hasil && !hasil.ok && <p role="alert" className="rise mb-6 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">{hasil.error}</p>}
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <div className={tinjau ? "" : "grid gap-8 lg:grid-cols-[1fr_20rem]"}>
         <div className="fade-in" key={langkah}>
           {langkah === 1 && (
-            <div className="space-y-8">
+            <div className="space-y-9">
               <section aria-labelledby="h-program">
                 <h2 id="h-program" className="text-xl font-black">1. Pilih program</h2>
                 <p className="mt-1 text-sm text-laut/65">Boleh lebih dari satu. Pilihan dari katalog ikut tersimpan di sini.</p>
@@ -130,20 +158,53 @@ export default function FormBooking({ awal }: { awal: string[] }) {
                   ))}
                 </div>
               </section>
+
               <section aria-labelledby="h-pax">
-                <h2 id="h-pax" className="text-xl font-black">2. Jumlah peserta</h2>
-                <label className="mt-3 block max-w-xs text-sm font-semibold">Peserta (maks. {KUOTA_MAKS} per hari)
-                  <input type="number" inputMode="numeric" min={1} max={KUOTA_MAKS} value={pax} onChange={(e) => { setPax(e.target.value); if (galat.pax) setGalat({ ...galat, pax: "" }); }} aria-invalid={!!galat.pax} aria-describedby="e-pax" className={input} />
-                </label>
-                <p id="e-pax" role="alert" className="mt-1 text-sm font-semibold text-red-600">{galat.pax}</p>
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div><h2 id="h-pax" className="text-xl font-black">2. Jumlah peserta per program</h2><p className="mt-1 text-sm text-laut/65">Isi peserta untuk tiap program. Totalnya dihitung terhadap kapasitas {ribuan(kuota)} peserta per hari.</p></div>
+                  {plan.length > 1 && <button type="button" onClick={samakan} className="min-h-[44px] text-sm font-bold text-langit hover:underline">Samakan semua dengan isian pertama</button>}
+                </div>
+                {plan.length === 0 ? (
+                  <p className="mt-4 rounded-2xl border-2 border-dashed border-laut/20 p-5 text-sm text-laut/60">Pilih program di atas, lalu kolom jumlah peserta untuk tiap program muncul di sini.</p>
+                ) : (
+                  <ul className="mt-4 space-y-3">
+                    {plan.map((p) => {
+                      const kosongPax = galat.pax && paxDari(p.slug) < 1;
+                      return (
+                        <li key={p.slug} className="rise flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-laut/10 bg-white p-4">
+                          <div className="min-w-0"><p className="font-bold leading-snug">{p.nama}</p><p className="text-xs text-laut/60">{rupiah(p.harga)} per peserta</p></div>
+                          <div className="flex items-center gap-2">
+                            <label className="sr-only" htmlFor={`pax-${p.slug}`}>Jumlah peserta {p.nama}</label>
+                            <input id={`pax-${p.slug}`} type="number" inputMode="numeric" min={1} max={kuota} placeholder="0" value={paxMap[p.slug] ?? ""} aria-invalid={!!kosongPax}
+                              onChange={(e) => { setPaxMap({ ...paxMap, [p.slug]: e.target.value }); if (galat.pax) setGalat({ ...galat, pax: "" }); }}
+                              className="min-h-[48px] w-28 rounded-xl border-2 border-laut/15 bg-white px-3 text-right font-bold transition focus:border-langit aria-[invalid=true]:border-red-500" />
+                            <span className="text-sm text-laut/60">pax</span>
+                            <button type="button" onClick={() => toggle(p.slug)} aria-label={`Hapus ${p.nama}`} className="icon-btn text-laut/50 hover:bg-awan hover:text-red-600"><Icon name="x" className="h-5 w-5" /></button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {plan.length > 0 && (
+                  <div className={`mt-4 rounded-2xl p-4 transition-colors ${lewat ? "bg-red-50" : "bg-awan"}`}>
+                    <div className="flex items-baseline justify-between text-sm"><span className="font-semibold">Total peserta</span><span className={`font-display text-lg font-black ${lewat ? "text-red-600" : ""}`}>{ribuan(total)} <span className="text-sm font-semibold text-laut/55">dari {ribuan(kuota)}</span></span></div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-white" role="progressbar" aria-valuemin={0} aria-valuemax={kuota} aria-valuenow={Math.min(total, kuota)} aria-label="Total peserta terhadap kapasitas harian">
+                      <div className={`h-full rounded-full transition-all duration-500 ${lewat ? "bg-red-500" : persen > 80 ? "bg-amber-500" : "bg-langit"}`} style={{ width: `${persen}%` }} />
+                    </div>
+                    {lewat && <p role="alert" className="mt-2 text-sm font-semibold text-red-600">Melebihi batas {ribuan(kuota)} per hari, pengajuan belum bisa dikirim. Kurangi peserta atau ajukan di tanggal terpisah.</p>}
+                  </div>
+                )}
+                {galat.pax && <p role="alert" className="mt-2 text-sm font-semibold text-red-600">{galat.pax}</p>}
               </section>
+
               <section aria-labelledby="h-tgl">
                 <h2 id="h-tgl" className="text-xl font-black">3. Pilih tanggal</h2>
-                <p className="mb-3 mt-1 text-sm text-laut/65">Tanggal yang sisa kuotanya kurang dari jumlah pesertamu tidak bisa dipilih.</p>
-                <Kalender pax={paxN} value={tanggal} versi={versi} onChange={(v) => { setTanggal(v); if (galat.tanggal) setGalat({ ...galat, tanggal: "" }); }} />
+                <p className="mb-3 mt-1 text-sm text-laut/65">Tanggal yang sisa kuotanya kurang dari total pesertamu tidak bisa dipilih.</p>
+                <Kalender pax={total} kuota={kuota} onKuota={setKuota} value={tanggal} versi={versi} onChange={(v) => { setTanggal(v); if (galat.tanggal) setGalat({ ...galat, tanggal: "" }); }} />
                 {galat.tanggal && <p role="alert" className="mt-2 text-sm font-semibold text-red-600">{galat.tanggal}</p>}
               </section>
-              <button type="button" onClick={lanjut1} className="btn-primary w-full sm:w-auto">Lanjut isi data lembaga</button>
+              <button type="button" onClick={lanjut1} disabled={lewat} className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">Lanjut isi data lembaga</button>
             </div>
           )}
 
@@ -175,20 +236,47 @@ export default function FormBooking({ awal }: { awal: string[] }) {
             </div>
           )}
 
-          {langkah === 3 && (
-            <div>
-              <h2 className="text-xl font-black">Tinjau pengajuan</h2>
-              <p className="mt-1 text-sm text-laut/65">Periksa kembali sebelum dikirim. Setelah terkirim, kamu diarahkan ke WhatsApp admin.</p>
-              <dl className="mt-5 divide-y divide-laut/10 rounded-3xl bg-awan px-5 text-sm">
-                {[["Program", plan.map((p) => p.nama).join(", "), 1], ["Tanggal", tanggal ? tanggalPanjang(tanggal) : "", 1], ["Peserta", `${paxN} pax`, 1], ["Lembaga", d.lembaga, 2], ["Alamat", d.alamat, 2], ["PIC", `${d.pic}, ${d.wa}`, 2], ["Jenjang", d.jenjang, 2], ["Email", d.email || "-", 2], ["Catatan", d.catatan || "-", 2]].map(([k, v, l]) => (
-                  <div key={String(k)} className="flex justify-between gap-4 py-3"><dt className="text-laut/60">{k}</dt><dd className="text-right font-bold">{v}<button type="button" onClick={() => ke(l as number)} className="ml-2 font-semibold text-langit underline">ubah</button></dd></div>
-                ))}
-              </dl>
-              <p className="mt-4 rounded-2xl bg-embun p-4 text-sm text-laut/80">Pengajuan <strong>belum final</strong> dan belum mengunci kuota. Pembayaran (DP atau pelunasan) dikoordinasikan lewat WhatsApp resmi setelah jadwal disetujui admin.</p>
+          {tinjau && (
+            <div className="mx-auto max-w-4xl">
+              <h2 className="text-2xl font-black">Tinjau pengajuan</h2>
+              <p className="mt-1 text-laut/65">Periksa kembali sebelum dikirim. Gunakan tombol pensil untuk memperbaiki bagian yang perlu diubah.</p>
+
+              <div className="mt-6 grid gap-5 md:grid-cols-2">
+                <Kartu ikon="calendar" judul="Program dan jadwal" onEdit={() => ke(1)} editLabel="Edit program dan jadwal">
+                  <div className="flex items-center gap-3 rounded-2xl bg-embun/70 p-3.5">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-langit text-white"><Icon name="calendar" className="h-5 w-5" /></span>
+                    <div><p className="text-xs font-semibold text-laut/60">Tanggal kegiatan</p><p className="font-display font-black leading-tight">{tanggal ? hariLengkap(tanggal) : "-"}</p></div>
+                  </div>
+                  <table className="mt-4 w-full text-sm">
+                    <caption className="sr-only">Rincian program, peserta, dan estimasi biaya</caption>
+                    <thead><tr className="text-left text-xs text-laut/55"><th className="pb-2 font-semibold">Program</th><th className="pb-2 text-right font-semibold">Peserta</th><th className="pb-2 text-right font-semibold">Estimasi</th></tr></thead>
+                    <tbody className="divide-y divide-laut/10">
+                      {plan.map((p) => <tr key={p.slug}><td className="py-2.5 pr-2 font-bold">{p.nama}</td><td className="py-2.5 text-right">{ribuan(paxDari(p.slug))}</td><td className="py-2.5 text-right">{rupiah(p.harga * paxDari(p.slug))}</td></tr>)}
+                    </tbody>
+                    <tfoot><tr className="border-t-2 border-laut/15 font-black"><td className="pt-3">Total</td><td className="pt-3 text-right">{ribuan(total)} pax</td><td className="pt-3 text-right text-langit-dark">{rupiah(estimasi)}</td></tr></tfoot>
+                  </table>
+                  <p className="mt-3 text-xs text-laut/55">Estimasi harga program saja, belum termasuk transport, snack, dan makan siang.</p>
+                </Kartu>
+
+                <Kartu ikon="building" judul="Data lembaga" onEdit={() => ke(2)} editLabel="Edit data lembaga">
+                  <p className="font-display text-lg font-black leading-snug">{d.lembaga}</p>
+                  <span className="mt-1.5 inline-block rounded-full bg-embun px-3 py-1 text-xs font-bold text-langit-dark">{d.jenjang}</span>
+                  <dl className="mt-4 grid gap-x-4 gap-y-4 sm:grid-cols-2">
+                    <Baris k="Nama PIC" v={d.pic} /><Baris k="WhatsApp PIC" v={d.wa} />
+                    <Baris k="Alamat" v={d.alamat} penuh /><Baris k="Email" v={d.email} /><Baris k="Catatan" v={d.catatan} />
+                  </dl>
+                </Kartu>
+              </div>
+
+              <div className="mt-5 flex gap-3 rounded-2xl bg-embun p-4 text-sm text-laut/85">
+                <Icon name="info" className="mt-0.5 h-5 w-5 shrink-0 text-langit" />
+                <p>Pengajuan ini <strong>belum final</strong> dan belum mengunci kuota. Pembayaran (DP atau pelunasan) dikoordinasikan lewat WhatsApp resmi setelah jadwal disetujui admin.</p>
+              </div>
+
               <div className="absolute -left-[9999px]" aria-hidden><label>Website<input ref={jebakan} tabIndex={-1} autoComplete="off" name="website" /></label></div>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
                 <button type="button" onClick={() => ke(2)} className="btn-ghost" disabled={pending}>Kembali</button>
-                <button type="button" onClick={kirim} disabled={pending} className="btn-primary min-w-[12rem]">
+                <button type="button" onClick={kirim} disabled={pending} className="btn-primary sm:min-w-[16rem]">
                   {pending ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />Mengirim...</> : "Kirim pengajuan"}
                 </button>
               </div>
@@ -196,18 +284,20 @@ export default function FormBooking({ awal }: { awal: string[] }) {
           )}
         </div>
 
-        <aside className="h-fit rounded-3xl border border-laut/10 p-5 lg:sticky lg:top-24" aria-label="Ringkasan pengajuan">
-          <h3 className="font-black">Ringkasan</h3>
-          {plan.length === 0 ? <p className="mt-2 text-sm text-laut/60">Belum ada program dipilih. <Link href="/program" className="font-bold text-langit underline">Lihat katalog</Link></p> : (
-            <ul className="mt-3 space-y-2 text-sm">{plan.map((p) => <li key={p.slug} className="flex justify-between gap-3"><span>{p.nama}</span><span className="shrink-0 text-laut/60">{rupiah(p.harga)}</span></li>)}</ul>
-          )}
-          <div className="mt-4 space-y-1 border-t border-laut/10 pt-3 text-sm">
-            <div className="flex justify-between"><span className="text-laut/60">Tanggal</span><span className="font-bold">{tanggal ? tanggalPanjang(tanggal) : "-"}</span></div>
-            <div className="flex justify-between"><span className="text-laut/60">Peserta</span><span className="font-bold">{paxN ? `${paxN} pax` : "-"}</span></div>
-            <div className="flex justify-between pt-2"><span className="text-laut/60">Estimasi</span><span className="font-display text-lg font-black">{estimasi ? rupiah(estimasi) : "-"}</span></div>
-          </div>
-          <p className="mt-2 text-xs text-laut/50">Estimasi harga program saja, belum termasuk transport, snack, dan makan siang.</p>
-        </aside>
+        {!tinjau && (
+          <aside className="h-fit rounded-3xl border border-laut/10 p-5 lg:sticky lg:top-24" aria-label="Ringkasan pengajuan">
+            <h3 className="font-black">Ringkasan</h3>
+            {plan.length === 0 ? <p className="mt-2 text-sm text-laut/60">Belum ada program dipilih. <Link href="/program" className="font-bold text-langit underline">Lihat katalog</Link></p> : (
+              <ul className="mt-3 space-y-2 text-sm">{plan.map((p) => <li key={p.slug} className="flex justify-between gap-3"><span>{p.nama}</span><span className="shrink-0 text-laut/60">{paxDari(p.slug) ? `${ribuan(paxDari(p.slug))} pax` : "-"}</span></li>)}</ul>
+            )}
+            <div className="mt-4 space-y-1 border-t border-laut/10 pt-3 text-sm">
+              <div className="flex justify-between"><span className="text-laut/60">Tanggal</span><span className="font-bold">{tanggal ? tanggalPanjang(tanggal) : "-"}</span></div>
+              <div className="flex justify-between"><span className="text-laut/60">Total peserta</span><span className={`font-bold ${lewat ? "text-red-600" : ""}`}>{total ? `${ribuan(total)} pax` : "-"}</span></div>
+              <div className="flex justify-between pt-2"><span className="text-laut/60">Estimasi</span><span className="font-display text-lg font-black">{estimasi ? rupiah(estimasi) : "-"}</span></div>
+            </div>
+            <p className="mt-2 text-xs text-laut/50">Estimasi harga program saja, belum termasuk transport, snack, dan makan siang.</p>
+          </aside>
+        )}
       </div>
     </div>
   );

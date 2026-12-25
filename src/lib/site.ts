@@ -8,6 +8,7 @@ export const SITE = {
   waKedua: "6282132615158",
   email: "agungedukasi07@gmail.com",
   ig: "Agungeducation",
+  adminTambahan: { nama: "Rafif", wa: "6281252039429", tampil: "0812 5203 9429" },
   igUrl: "https://www.instagram.com/agungeducation/",
   alamat: "Ruko Singhasari Utama Kav. 8, Jl. Kertanegara No. 103, Candirenggo, Singosari, Kab. Malang",
   stat: { lembaga: "100+", event: "100+", program: "17" },
@@ -15,6 +16,10 @@ export const SITE = {
 
 export function waLink(pesan: string) {
   return `https://wa.me/${SITE.wa}?text=${encodeURIComponent(pesan)}`;
+}
+
+export function waLinkKe(nomor: string, pesan: string) {
+  return `https://wa.me/${nomor}?text=${encodeURIComponent(pesan)}`;
 }
 
 export const rupiah = (n: number) =>

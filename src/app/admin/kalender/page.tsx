@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { KUOTA_MAKS, NAMA_BULAN, hariIniWIB, tanggalPanjang } from "@/lib/booking";
+import { KUOTA_MAKS as KUOTA_CADANGAN, NAMA_BULAN, hariIniWIB, tanggalPanjang } from "@/lib/booking";
 import { aturTanggal } from "../actions";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -13,6 +13,8 @@ export default async function Kalender({ searchParams }: { searchParams: { bulan
   const offset = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
   const sb = createClient();
   const { data } = await sb.rpc("kuota_kalender", { dari: `${bulan}-01`, sampai: `${bulan}-${pad(jumlah)}` });
+  const km = await sb.rpc("kuota_maks");
+  const KUOTA_MAKS = typeof km.data === "number" ? km.data : KUOTA_CADANGAN;
   const peta = new Map<string, { terpakai: number; status: string }>((data ?? []).map((r: any) => [r.tanggal, r]));
   const tgl = /^\d{4}-\d{2}-\d{2}$/.test(searchParams.tgl ?? "") && searchParams.tgl!.startsWith(bulan) ? searchParams.tgl! : "";
 

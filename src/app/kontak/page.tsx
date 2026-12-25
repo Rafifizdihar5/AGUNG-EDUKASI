@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE, waLink } from "@/lib/site";
+import { SITE, waLink, waLinkKe } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Kontak", description: "Hubungi Agung Edukasi di Singosari, Kabupaten Malang lewat WhatsApp, email, Instagram, atau TikTok." };
 
@@ -13,6 +13,7 @@ export default function Kontak() {
           <a href={waLink("Halo Agung Edukasi, saya ingin konsultasi.")} className="btn-primary w-full sm:w-auto">Chat WhatsApp {SITE.waTampil[0]}</a>
           <dl className="space-y-4 rounded-3xl bg-awan p-6 text-sm">
             <div><dt className="font-bold">WhatsApp</dt><dd className="text-laut/75">{SITE.waTampil.join(" / ")}</dd></div>
+            <div><dt className="font-bold">Admin: {SITE.adminTambahan.nama}</dt><dd><a className="text-langit hover:underline" href={waLinkKe(SITE.adminTambahan.wa, "Halo, saya ingin bertanya tentang program Agung Edukasi.")}>{SITE.adminTambahan.tampil}</a></dd></div>
             <div><dt className="font-bold">Email</dt><dd><a className="text-langit hover:underline" href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
             <div><dt className="font-bold">Instagram dan TikTok</dt><dd className="text-laut/75">@{SITE.ig}</dd></div>
             <div><dt className="font-bold">Alamat</dt><dd className="leading-relaxed text-laut/75">{SITE.alamat}</dd></div>

@@ -13,7 +13,7 @@ export default async function Booking({ searchParams }: { searchParams: { tab?: 
   const q = (searchParams.q ?? "").replace(/[,()%*\\]/g, "").trim().slice(0, 60);
   const sb = createClient();
 
-  let kueri = sb.from("bookings").select("*, booking_programs(slug,nama,harga)").eq("status", tab[1]);
+  let kueri = sb.from("bookings").select("*, booking_programs(slug,nama,harga,pax)").eq("status", tab[1]);
   if (q) kueri = kueri.or(`kode.ilike.%${q}%,lembaga.ilike.%${q}%`);
   kueri = tab[1] === "pending" ? kueri.order("created_at", { ascending: true }) : kueri.order("tanggal", { ascending: true });
   const [{ data }, ...hitung] = await Promise.all([kueri.limit(100), ...TAB.map((t) => sb.from("bookings").select("*", { count: "exact", head: true }).eq("status", t[1]))]);
@@ -51,12 +51,12 @@ export default async function Booking({ searchParams }: { searchParams: { tab?: 
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-display text-lg font-black">{b.lembaga}</p>
-                    <p className="text-sm text-laut/70">{tanggalPanjang(b.tanggal)} · {b.pax} pax · {b.jenjang}</p>
+                    <p className="text-sm text-laut/70">{tanggalPanjang(b.tanggal)} · total {b.pax} pax · {b.jenjang}</p>
                     {b.kode && <p className="mt-1 inline-block rounded-full bg-embun px-3 py-0.5 text-xs font-black text-langit-dark">{b.kode}</p>}
                   </div>
                   {b.status === "deal" && <span className={`rounded-full px-3 py-1 text-xs font-bold ${WARNA[b.pembayaran]}`}>{BAYAR[b.pembayaran]}</span>}
                 </div>
-                <p className="mt-3 text-sm"><span className="text-laut/60">Program: </span>{b.booking_programs.map((p: any) => `${p.nama} (${rupiah(p.harga)})`).join(", ")}</p>
+                <ul className="mt-3 space-y-1 text-sm">{b.booking_programs.map((p: any) => <li key={p.slug} className="flex flex-wrap justify-between gap-2 rounded-xl bg-awan px-3 py-2"><span className="font-semibold">{p.nama}</span><span className="text-laut/70">{p.pax ?? b.pax} pax × {rupiah(p.harga)} = <strong>{rupiah((p.pax ?? b.pax) * p.harga)}</strong></span></li>)}</ul>
                 <p className="mt-1 text-sm"><span className="text-laut/60">PIC: </span>{b.pic} · <a href={wa} className="font-bold text-langit hover:underline" target="_blank" rel="noopener noreferrer">{b.wa}</a>{b.email ? ` · ${b.email}` : ""}</p>
                 <p className="mt-1 text-sm text-laut/70">{b.alamat}</p>
                 {b.catatan && <p className="mt-1 text-sm text-laut/70">Catatan: {b.catatan}</p>}

@@ -1,5 +1,6 @@
 -- TAHAP 3: booking, kuota harian, aturan tanggal, status pembayaran
 -- Jalankan SETELAH schema.sql: SQL Editor > New query > paste > Run
+-- Aman dijalankan ulang: untuk memperbarui dari versi lama (kuota 300, satu jumlah peserta), jalankan ulang file ini.
 
 create table if not exists public.bookings (
   id uuid primary key default gen_random_uuid(),
@@ -12,7 +13,7 @@ create table if not exists public.bookings (
   jenjang text not null check (jenjang in ('PAUD/TK','SD/MI','SMP/MTs','SMA/SMK','Mahasiswa','Umum','Komunitas','Perusahaan')),
   email text,
   catatan text,
-  pax integer not null check (pax between 1 and 300),
+  pax integer not null,   -- total peserta (jumlah semua program); batas atas dijaga fungsi kuota_maks()
   tanggal date not null,
   pembayaran text not null default 'belum_bayar' check (pembayaran in ('belum_bayar','dp','lunas','dibatalkan')),
   catatan_bayar text,
@@ -24,7 +25,7 @@ create index if not exists bookings_wa_idx on public.bookings (wa, created_at);
 
 create table if not exists public.booking_programs (
   booking_id uuid not null references public.bookings(id) on delete cascade,
-  slug text not null, nama text not null, harga integer not null,
+  slug text not null, nama text not null, harga integer not null, pax integer,
   primary key (booking_id, slug)
 );
 create table if not exists public.payment_log (
@@ -37,6 +38,25 @@ create table if not exists public.date_rules (
   status text not null check (status in ('full','unavailable')),
   catatan text
 );
+
+-- Pengaturan kapasitas harian (ubah angkanya di tabel ini, tanpa mengubah kode)
+create table if not exists public.pengaturan (nama text primary key, nilai integer not null);
+insert into public.pengaturan (nama, nilai) values ('kuota_harian', 1000) on conflict (nama) do nothing;
+alter table public.pengaturan enable row level security;
+drop policy if exists "admin kelola pengaturan" on public.pengaturan;
+create policy "admin kelola pengaturan" on public.pengaturan for all using (public.is_admin()) with check (public.is_admin());
+
+-- Migrasi dari versi lama (aman dijalankan berulang)
+alter table public.bookings drop constraint if exists bookings_pax_check;
+alter table public.bookings add constraint bookings_pax_check check (pax >= 1);
+alter table public.booking_programs add column if not exists pax integer;
+update public.booking_programs bp set pax = b.pax from public.bookings b where bp.booking_id = b.id and bp.pax is null;
+
+create or replace function public.kuota_maks() returns integer
+language sql stable security definer set search_path = public as $$
+  select coalesce((select nilai from public.pengaturan where nama = 'kuota_harian'), 1000)
+$$;
+grant execute on function public.kuota_maks() to anon, authenticated, service_role;
 
 alter table public.bookings enable row level security;
 alter table public.booking_programs enable row level security;
@@ -68,34 +88,39 @@ language sql stable security definer set search_path = public as $$
 $$;
 grant execute on function public.kuota_kalender(date, date) to anon, authenticated;
 
--- Hanya dipanggil dari server website (service role), bukan langsung dari browser
+-- Hanya dipanggil dari server website (service role), bukan langsung dari browser.
+-- Tiap program punya jumlah peserta sendiri; total semua program dihitung terhadap kuota harian.
 create or replace function public.ajukan_booking(p jsonb) returns uuid
 language plpgsql security definer set search_path = public as $$
-declare v_tgl date; v_pax integer; v_terpakai integer; v_id uuid; v_n integer;
+declare v_tgl date; v_total integer; v_terpakai integer; v_kuota integer := public.kuota_maks(); v_id uuid; v_n integer;
 begin
-  v_tgl := (p->>'tanggal')::date; v_pax := (p->>'pax')::integer;
-  if v_tgl is null or v_pax is null then raise exception 'Data belum lengkap'; end if;
+  v_tgl := (p->>'tanggal')::date;
+  if v_tgl is null then raise exception 'Data belum lengkap'; end if;
   if coalesce(trim(p->>'lembaga'),'') = '' or coalesce(trim(p->>'alamat'),'') = ''
      or coalesce(trim(p->>'pic'),'') = '' or coalesce(trim(p->>'wa'),'') = '' then
     raise exception 'Data wajib belum lengkap';
   end if;
   if v_tgl < public.hari_ini() then raise exception 'Tanggal sudah lewat'; end if;
-  if v_pax < 1 or v_pax > 300 then raise exception 'Jumlah peserta harus 1 sampai 300'; end if;
   if jsonb_typeof(p->'program') <> 'array' or jsonb_array_length(p->'program') = 0 then
     raise exception 'Pilih minimal satu program';
   end if;
+  if exists (select 1 from jsonb_array_elements(p->'program') x where coalesce((x->>'pax')::integer, 0) < 1) then
+    raise exception 'Jumlah peserta tiap program minimal 1';
+  end if;
+  select sum((x->>'pax')::integer) into v_total from jsonb_array_elements(p->'program') x;
+  if v_total > v_kuota then raise exception 'Total peserta maksimal % per hari', v_kuota; end if;
   select count(*) into v_n from bookings where wa = p->>'wa' and status = 'pending' and created_at > now() - interval '24 hours';
   if v_n >= 3 then raise exception 'Terlalu banyak pengajuan dari nomor ini. Hubungi admin lewat WhatsApp.'; end if;
   if exists (select 1 from date_rules where tanggal = v_tgl) then raise exception 'Tanggal tersebut tidak tersedia'; end if;
   select coalesce(sum(pax),0) into v_terpakai from bookings where tanggal = v_tgl and status = 'deal' and pembayaran <> 'dibatalkan';
-  if v_terpakai + v_pax > 300 then raise exception 'Sisa kuota tanggal tersebut % peserta', 300 - v_terpakai; end if;
+  if v_terpakai + v_total > v_kuota then raise exception 'Sisa kuota tanggal tersebut % peserta', v_kuota - v_terpakai; end if;
 
   insert into bookings (lembaga, alamat, pic, wa, jenjang, email, catatan, pax, tanggal)
   values (trim(p->>'lembaga'), trim(p->>'alamat'), trim(p->>'pic'), p->>'wa', p->>'jenjang',
-          nullif(trim(coalesce(p->>'email','')),''), nullif(trim(coalesce(p->>'catatan','')),''), v_pax, v_tgl)
+          nullif(trim(coalesce(p->>'email','')),''), nullif(trim(coalesce(p->>'catatan','')),''), v_total, v_tgl)
   returning id into v_id;
-  insert into booking_programs (booking_id, slug, nama, harga)
-  select v_id, x->>'slug', x->>'nama', (x->>'harga')::integer from jsonb_array_elements(p->'program') x;
+  insert into booking_programs (booking_id, slug, nama, harga, pax)
+  select v_id, x->>'slug', x->>'nama', (x->>'harga')::integer, (x->>'pax')::integer from jsonb_array_elements(p->'program') x;
   return v_id;
 end $$;
 revoke all on function public.ajukan_booking(jsonb) from public, anon, authenticated;
@@ -104,7 +129,7 @@ grant execute on function public.ajukan_booking(jsonb) to service_role;
 -- Admin: menyetujui = cek kuota (terkunci per tanggal), terbitkan kode, potong kuota
 create or replace function public.setujui_booking(bid uuid) returns text
 language plpgsql security definer set search_path = public as $$
-declare b bookings%rowtype; v_terpakai integer; v_seq integer; v_kode text;
+declare b bookings%rowtype; v_terpakai integer; v_seq integer; v_kode text; v_kuota integer := public.kuota_maks();
 begin
   if not public.is_admin() then raise exception 'Hanya admin'; end if;
   select * into b from bookings where id = bid for update;
@@ -113,7 +138,7 @@ begin
   perform pg_advisory_xact_lock(hashtext('kuota-' || b.tanggal::text));
   if exists (select 1 from date_rules where tanggal = b.tanggal) then raise exception 'Tanggal sedang ditandai penuh atau tutup'; end if;
   select coalesce(sum(pax),0) into v_terpakai from bookings where tanggal = b.tanggal and status = 'deal' and pembayaran <> 'dibatalkan';
-  if v_terpakai + b.pax > 300 then raise exception 'Kuota tidak cukup: sisa % peserta', 300 - v_terpakai; end if;
+  if v_terpakai + b.pax > v_kuota then raise exception 'Kuota tidak cukup: sisa % peserta', v_kuota - v_terpakai; end if;
   select count(*) + 1 into v_seq from bookings where tanggal = b.tanggal and kode is not null;
   v_kode := 'AE-' || to_char(b.tanggal, 'YYYYMMDD') || '-' || lpad(v_seq::text, 3, '0');
   update bookings set status = 'deal', kode = v_kode, approved_at = now() where id = bid;

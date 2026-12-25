@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { KUOTA_MAKS, NAMA_BULAN, hariIniWIB, tambahHari, tanggalPanjang, type HariKuota } from "@/lib/booking";
+import { NAMA_BULAN, hariIniWIB, tambahHari, tanggalPanjang, type HariKuota } from "@/lib/booking";
 import Icon from "./Icon";
 
 const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export default function Kalender({ pax, value, onChange, versi = 0 }: { pax: number; value: string; onChange: (iso: string) => void; versi?: number }) {
+export default function Kalender({ pax, value, onChange, versi = 0, kuota, onKuota }: { pax: number; value: string; onChange: (iso: string) => void; versi?: number; kuota: number; onKuota?: (n: number) => void }) {
   const hariIni = hariIniWIB();
   const [bulan, setBulan] = useState((value || hariIni).slice(0, 7));
   const [hari, setHari] = useState<Record<string, HariKuota> | null>(null);
@@ -21,7 +21,7 @@ export default function Kalender({ pax, value, onChange, versi = 0 }: { pax: num
     setHari(null); setGagal(false);
     fetch(`/api/kuota?bulan=${bulan}`)
       .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
-      .then((j) => { if (!batal) { setHari(j.hari); setDemo(!!j.demo); } })
+      .then((j) => { if (!batal) { setHari(j.hari); setDemo(!!j.demo); if (typeof j.kuotaMaks === "number") onKuota?.(j.kuotaMaks); } })
       .catch(() => { if (!batal) setGagal(true); });
     return () => { batal = true; };
   }, [bulan, versi, ulang]);
@@ -44,7 +44,7 @@ export default function Kalender({ pax, value, onChange, versi = 0 }: { pax: num
     if (!h) return { off: false };
     if (h.status === "unavailable") return { off: true, label: "Tutup" };
     if (h.status === "full") return { off: true, label: "Penuh" };
-    const sisa = KUOTA_MAKS - h.terpakai;
+    const sisa = kuota - h.terpakai;
     if (sisa <= 0) return { off: true, label: "Penuh" };
     if (pax > 0 && sisa < pax) return { off: true, label: `Sisa ${sisa}` };
     return { off: false, label: h.terpakai > 0 ? `Sisa ${sisa}` : undefined };

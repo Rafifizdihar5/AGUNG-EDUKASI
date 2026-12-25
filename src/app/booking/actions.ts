@@ -2,10 +2,10 @@
 import { getPrograms } from "@/lib/data";
 import { adaServiceRole, serviceClient } from "@/lib/supabase/admin";
 import { JENJANG, KUOTA_MAKS, hariIniWIB, normalisasiWa, tanggalPanjang } from "@/lib/booking";
-import { SITE } from "@/lib/site";
+import { SITE, waLinkKe } from "@/lib/site";
 
-export interface Ringkas { lembaga: string; pic: string; program: string[]; tanggal: string; pax: number }
-export type Hasil = { ok: true; waUrl: string; tersimpan: boolean; ringkas: Ringkas } | { ok: false; error: string };
+export interface Ringkas { lembaga: string; pic: string; program: { nama: string; pax: number }[]; total: number; tanggal: string }
+export type Hasil = { ok: true; waUrl: string; waUrlRafif: string; tersimpan: boolean; ringkas: Ringkas } | { ok: false; error: string };
 
 const teks = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
@@ -16,7 +16,6 @@ export async function ajukanBooking(fd: FormData): Promise<Hasil> {
 
   const lembaga = teks(fd, "lembaga"), alamat = teks(fd, "alamat"), pic = teks(fd, "pic");
   const jenjang = teks(fd, "jenjang"), email = teks(fd, "email"), catatan = teks(fd, "catatan"), tanggal = teks(fd, "tanggal");
-  const pax = Number(fd.get("pax"));
   const wa = normalisasiWa(teks(fd, "wa"));
   const slugs = Array.from(new Set(fd.getAll("program").map(String)));
 
@@ -25,23 +24,26 @@ export async function ajukanBooking(fd: FormData): Promise<Hasil> {
   if (!wa) return { ok: false, error: "Nomor WhatsApp PIC tidak valid. Contoh: 0822 3148 4263." };
   if (!(JENJANG as readonly string[]).includes(jenjang)) return { ok: false, error: "Pilih jenjang atau kategori." };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Format email tidak valid." };
-  if (!Number.isInteger(pax) || pax < 1 || pax > KUOTA_MAKS) return { ok: false, error: `Jumlah peserta harus 1 sampai ${KUOTA_MAKS}.` };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) || tanggal < hariIniWIB()) return { ok: false, error: "Pilih tanggal yang masih tersedia." };
 
   const semua = await getPrograms();
-  const dipilih = slugs.map((s) => semua.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p);
+  const dipilih = slugs.map((s) => semua.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p)
+    .map((p) => ({ p, pax: Number(fd.get(`pax_${p.slug}`)) }));
   if (dipilih.length === 0) return { ok: false, error: "Pilih minimal satu program." };
+  if (dipilih.some((d) => !Number.isInteger(d.pax) || d.pax < 1)) return { ok: false, error: "Isi jumlah peserta (minimal 1) untuk setiap program." };
+  const total = dipilih.reduce((a, d) => a + d.pax, 0);
+  if (total > KUOTA_MAKS) return { ok: false, error: `Total peserta ${total} melebihi batas ${KUOTA_MAKS} per hari. Kurangi jumlah peserta atau ajukan di tanggal terpisah.` };
 
   let tersimpan = false;
   if (adaServiceRole()) {
     const { error } = await serviceClient().rpc("ajukan_booking", {
-      p: { lembaga, alamat, pic, wa, jenjang, email, catatan, pax, tanggal, program: dipilih.map((p) => ({ slug: p.slug, nama: p.nama, harga: p.harga })) },
+      p: { lembaga, alamat, pic, wa, jenjang, email, catatan, tanggal, program: dipilih.map((d) => ({ slug: d.p.slug, nama: d.p.nama, harga: d.p.harga, pax: d.pax })) },
     });
     if (error) return { ok: false, error: error.code === "P0001" ? error.message : "Pengajuan belum bisa disimpan. Silakan coba lagi atau hubungi admin lewat WhatsApp." };
     tersimpan = true;
   }
 
-  const ringkas: Ringkas = { lembaga, pic, program: dipilih.map((p) => p.nama), tanggal, pax };
-  const pesan = `Halo Agung Edukasi, saya ingin mengajukan booking.\n\nLembaga: ${lembaga}\nPIC: ${pic}\nProgram: ${ringkas.program.join(", ")}\nTanggal: ${tanggalPanjang(tanggal)}\nJumlah peserta: ${pax} pax\n\nMohon konfirmasinya. Terima kasih.`;
-  return { ok: true, tersimpan, ringkas, waUrl: `https://wa.me/${SITE.wa}?text=${encodeURIComponent(pesan)}` };
+  const ringkas: Ringkas = { lembaga, pic, total, tanggal, program: dipilih.map((d) => ({ nama: d.p.nama, pax: d.pax })) };
+  const pesan = `Halo Agung Edukasi, saya ingin mengajukan booking.\n\nLembaga: ${lembaga}\nPIC: ${pic}\nTanggal: ${tanggalPanjang(tanggal)}\n\nProgram dan peserta:\n${ringkas.program.map((r) => `- ${r.nama}: ${r.pax} pax`).join("\n")}\nTotal peserta: ${total} pax\n\nMohon konfirmasinya. Terima kasih.`;
+  return { ok: true, tersimpan, ringkas, waUrl: waLinkKe(SITE.wa, pesan), waUrlRafif: waLinkKe(SITE.adminTambahan.wa, pesan) };
 }

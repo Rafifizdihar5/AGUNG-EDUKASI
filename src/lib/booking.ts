@@ -1,4 +1,5 @@
-export const KUOTA_MAKS = 300;
+/** Nilai cadangan. Angka resmi diambil dari database (tabel pengaturan, fungsi kuota_maks). */
+export const KUOTA_MAKS = 1000;
 export const JENJANG = ["PAUD/TK", "SD/MI", "SMP/MTs", "SMA/SMK", "Mahasiswa", "Umum", "Komunitas", "Perusahaan"] as const;
 export type StatusTanggal = "tersedia" | "full" | "unavailable";
 export interface HariKuota { terpakai: number; status: StatusTanggal }
