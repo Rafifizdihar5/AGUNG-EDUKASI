@@ -7,7 +7,8 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = adaSupabase() ? (await createClient().auth.getUser()).data.user : null;
+  let user: { email?: string } | null = null;
+  try { user = adaSupabase() ? (await createClient().auth.getUser()).data.user : null; } catch { user = null; }
   return (
     <div className="min-h-[70vh] bg-awan">
       {user && (
@@ -18,6 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Link href="/admin/booking" className="hover:text-langit">Booking</Link>
               <Link href="/admin/kalender" className="hover:text-langit">Kalender</Link>
               <Link href="/admin/program" className="hover:text-langit">Program</Link>
+              <Link href="/admin/diagnosa" className="text-laut/60 hover:text-langit">Diagnosa</Link>
               <Link href="/" className="text-laut/60 hover:text-langit">Lihat website</Link>
             </nav>
             <form action={logout}><button className="text-laut/70 hover:text-langit">Keluar ({user.email})</button></form>

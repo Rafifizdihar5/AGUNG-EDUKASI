@@ -62,3 +62,8 @@ Tanpa kunci itu, form booking tetap jalan dalam mode demo (tidak menyimpan, lang
 - Tanggal bisa ditandai Penuh atau Tutup dari `/admin/kalender`.
 - Data kontak PIC tidak bisa dibaca publik. Publik hanya mendapat angka kuota per tanggal.
 - Anti-spam: kolom jebakan, jeda minimal 3 detik, dan maksimal 3 pengajuan pending per nomor WhatsApp per 24 jam.
+
+## Jika dashboard menampilkan "Application error"
+1. Buka `/admin/diagnosa` (setelah login) dan perbaiki item bertanda ✗ dari atas ke bawah.
+2. Variabel berawalan `NEXT_PUBLIC_` ditanam saat build. Setelah mengubahnya di Vercel, wajib **Redeploy**.
+3. Penyebab pasti ada di Vercel > Logs > Runtime. Cari kode digest yang tampil di layar.
