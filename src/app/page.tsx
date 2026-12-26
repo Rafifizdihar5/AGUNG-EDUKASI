@@ -11,6 +11,7 @@ import Magnetic from "@/components/Magnetic";
 import Icon from "@/components/Icon";
 import { KATEGORI_LIST } from "@/lib/programs";
 import { getPrograms } from "@/lib/data";
+import { getMitra, getTestimoni } from "@/lib/konten";
 import { SITE, waLink } from "@/lib/site";
 
 export const revalidate = 60;
@@ -24,7 +25,7 @@ const SOROTAN = ["kedok-ombo", "edutrain-mcc", "teknologi-robotic", "explore-sin
 const angka = (s: string) => parseInt(s, 10) || 0;
 
 export default async function Beranda() {
-  const programs = await getPrograms();
+  const [programs, mitra, testi] = await Promise.all([getPrograms(), getMitra(), getTestimoni()]);
   const sorotan = SOROTAN.map((s) => programs.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => !!x);
   const jumlah = Object.fromEntries(KATEGORI_LIST.map((k) => [k, programs.filter((x) => x.kategori === k).length]));
   return (
@@ -96,10 +97,10 @@ export default async function Beranda() {
 
       <section className="py-16">
         <div className="wrap"><Reveal><h2 className="h2">Lembaga yang sudah bersama kami</h2></Reveal></div>
-        <div className="mt-8"><LogoMarquee /></div>
+        <div className="mt-8"><LogoMarquee mitra={mitra} /></div>
       </section>
 
-      <Testimoni />
+      <Testimoni TULISAN={testi.tulisan} VIDEO={testi.video} />
       <Faq />
 
       <section className="wrap pb-8">

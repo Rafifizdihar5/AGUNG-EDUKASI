@@ -1,11 +1,10 @@
-import { MITRA, type Mitra } from "@/lib/mitra";
-import { driveImg } from "@/lib/drive";
+import type { MitraView } from "@/lib/konten";
 
-function Baris({ daftar, balik, durasi }: { daftar: Mitra[]; balik?: boolean; durasi: string }) {
-  const item = (m: Mitra, dup: boolean) => (
-    <li key={m.driveId + dup} aria-hidden={dup || undefined} className="flex h-24 w-44 shrink-0 flex-col items-center justify-center rounded-2xl border border-laut/10 bg-white p-3 text-center transition hover:-translate-y-1 hover:shadow-lg hover:shadow-langit/15">
+function Baris({ daftar, balik, durasi }: { daftar: MitraView[]; balik?: boolean; durasi: string }) {
+  const item = (m: MitraView, dup: boolean) => (
+    <li key={m.nama + m.logo + dup} aria-hidden={dup || undefined} className="flex h-24 w-44 shrink-0 flex-col items-center justify-center rounded-2xl border border-laut/10 bg-white p-3 text-center transition hover:-translate-y-1 hover:shadow-lg hover:shadow-langit/15">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={driveImg(m.driveId, 300)} alt={dup ? "" : `Logo ${m.nama}`} loading="lazy" className="h-12 w-full object-contain" />
+      <img src={m.logo} alt={dup ? "" : `Logo ${m.nama}`} loading="lazy" className="h-12 w-full object-contain" />
       <span className="mt-1.5 line-clamp-1 text-xs font-semibold text-laut/65">{m.nama}</span>
     </li>
   );
@@ -16,11 +15,11 @@ function Baris({ daftar, balik, durasi }: { daftar: Mitra[]; balik?: boolean; du
   );
 }
 
-export default function LogoMarquee() {
+export default function LogoMarquee({ mitra }: { mitra: MitraView[] }) {
   return (
     <div className="space-y-4">
-      <Baris daftar={MITRA.filter((m) => m.jenis === "instansi")} durasi="38s" />
-      <Baris daftar={MITRA.filter((m) => m.jenis === "sekolah")} balik durasi="32s" />
+      <Baris daftar={mitra.filter((m) => m.jenis === "instansi")} durasi="38s" />
+      <Baris daftar={mitra.filter((m) => m.jenis === "sekolah")} balik durasi="32s" />
     </div>
   );
 }

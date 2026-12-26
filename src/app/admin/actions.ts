@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { KATEGORI_LIST, PROGRAMS } from "@/lib/programs";
+import { CMS, parseVideo } from "@/lib/cms";
+import { MITRA } from "@/lib/mitra";
+import { VIDEO } from "@/lib/testimoni";
+import { driveImg } from "@/lib/drive";
 
 async function butuhAdmin() {
   const sb = createClient();
@@ -134,4 +138,103 @@ export async function aturTanggal(fd: FormData) {
   if (error) kembali(fd, undefined, error.message);
   revalidatePath("/admin", "layout");
   kembali(fd, "Aturan tanggal disimpan.");
+}
+
+// ---------- Tahap 4: CMS ----------
+const FOTO_OK = ["image/jpeg", "image/png", "image/webp"];
+
+export async function simpanKonten(fd: FormData) {
+  const sb = await butuhAdmin();
+  const j = CMS[String(fd.get("_kunci"))];
+  if (!j) redirect("/admin/konten");
+  const id = String(fd.get("id") ?? "");
+  const balik = `/admin/konten/${j.kunci}`;
+  const galat = (m: string): never => redirect(`${balik}?${id ? `edit=${id}` : "baru=1"}&error=${encodeURIComponent(m)}`);
+
+  const v: Record<string, string> = {};
+  for (const f of j.fields) if (f.tipe !== "file") v[f.name] = f.tipe === "checkbox" ? (fd.get(f.name) === "on" ? "1" : "") : String(fd.get(f.name) ?? "").trim();
+  const wajib = (f: (typeof j.fields)[number]) => !!f.wajib || (!!f.wajibJika && v[f.wajibJika[0]] === f.wajibJika[1]);
+  const row: Record<string, unknown> = {};
+
+  for (const f of j.fields) {
+    const n = v[f.name];
+    if (f.tipe === "file") continue;
+    if (f.tipe === "checkbox") { row[f.name] = n === "1"; continue; }
+    if (f.tipe === "number") { row[f.name] = Number.isFinite(Number(n)) ? Math.trunc(Number(n)) : 0; continue; }
+    if (f.tipe === "select") { if (!f.opsi!.includes(n)) galat(`${f.label} tidak valid.`); row[f.name] = n; continue; }
+    if (f.tipe === "video") {
+      if (n) {
+        const pv = parseVideo(n);
+        if (!pv) galat("Tautan video tidak dikenali. Gunakan tautan YouTube, Google Drive, atau file .mp4.");
+        row.video_link = n; row.video_tipe = pv!.tipe; row.video_id = pv!.id;
+      } else if (wajib(f)) galat(`${f.label} wajib diisi.`);
+      else { row.video_link = null; row.video_tipe = null; row.video_id = null; }
+      continue;
+    }
+    if (!n && wajib(f)) galat(`${f.label} wajib diisi.`);
+    if (f.tipe === "slug" && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n)) galat("Slug hanya boleh huruf kecil, angka, dan tanda hubung.");
+    if (f.tipe === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(n)) galat(`${f.label} tidak valid.`);
+    if (n.length > (f.tipe === "textarea" ? 30000 : 300)) galat(`${f.label} terlalu panjang.`);
+    row[f.name] = n || null;
+  }
+
+  let ada: Record<string, unknown> | null = null;
+  if (id) ada = (await sb.from(j.tabel).select("*").eq("id", id).maybeSingle()).data;
+  for (const f of j.fields.filter((x) => x.tipe === "file")) {
+    const file = fd.get(f.name);
+    if (file instanceof File && file.size > 0) {
+      if (!FOTO_OK.includes(file.type)) galat("Gambar harus berformat JPG, PNG, atau WebP.");
+      if (file.size > 3 * 1024 * 1024) galat("Ukuran gambar maksimal 3 MB.");
+      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = `${j.kunci}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await sb.storage.from("konten").upload(path, file, { contentType: file.type });
+      if (error) galat("Gagal mengunggah gambar: " + error.message);
+      row[f.kolomUrl!] = sb.storage.from("konten").getPublicUrl(path).data.publicUrl;
+    } else if (wajib(f) && !(ada && ada[f.kolomUrl!])) galat(`${f.label} wajib diunggah.`);
+  }
+  if (j.kunci === "artikel") row.updated_at = new Date().toISOString();
+
+  const { error } = id ? await sb.from(j.tabel).update(row).eq("id", id) : await sb.from(j.tabel).insert(row);
+  if (error) galat(error.code === "23505" ? "Slug sudah dipakai konten lain." : error.code === "23514" ? "Data belum lengkap untuk jenis yang dipilih." : "Gagal menyimpan: " + error.message);
+  segarkan();
+  redirect(`${balik}?ok=${encodeURIComponent("Tersimpan.")}`);
+}
+
+export async function hapusKonten(fd: FormData) {
+  const sb = await butuhAdmin();
+  const j = CMS[String(fd.get("_kunci"))]; if (!j) redirect("/admin/konten");
+  await sb.from(j.tabel).delete().eq("id", String(fd.get("id")));
+  segarkan();
+  redirect(`/admin/konten/${j.kunci}?ok=${encodeURIComponent("Dihapus.")}`);
+}
+
+export async function ubahTampilKonten(fd: FormData) {
+  const sb = await butuhAdmin();
+  const j = CMS[String(fd.get("_kunci"))]; if (!j) redirect("/admin/konten");
+  await sb.from(j.tabel).update({ [j.tampil]: fd.get("ke") === "1" }).eq("id", String(fd.get("id")));
+  segarkan();
+  redirect(`/admin/konten/${j.kunci}`);
+}
+
+export async function imporKonten(fd: FormData) {
+  const sb = await butuhAdmin();
+  const j = CMS[String(fd.get("_kunci"))]; if (!j?.bisaImpor) redirect("/admin/konten");
+  const { count } = await sb.from(j.tabel).select("*", { count: "exact", head: true });
+  if (count) redirect(`/admin/konten/${j.kunci}?error=${encodeURIComponent("Tabel sudah berisi data, impor dibatalkan agar tidak ganda.")}`);
+  const rows: Record<string, unknown>[] = j.kunci === "mitra"
+    ? MITRA.map((m, i) => ({ nama: m.nama, jenis: m.jenis, logo_url: driveImg(m.driveId, 400), urutan: i + 1 }))
+    : VIDEO.map((x, i) => ({ bentuk: "video", kategori: x.jenis, nama: x.judul, lembaga: x.lembaga, video_link: `https://drive.google.com/file/d/${x.id}/view`, video_tipe: x.tipe, video_id: x.id, urutan: i + 1 }));
+  const { error } = await sb.from(j.tabel).insert(rows);
+  segarkan();
+  redirect(`/admin/konten/${j.kunci}?${error ? `error=${encodeURIComponent(error.message)}` : "ok=" + encodeURIComponent("Data awal berhasil diimpor.")}`);
+}
+
+export async function simpanTeks(fd: FormData) {
+  const sb = await butuhAdmin();
+  const visi = String(fd.get("visi") ?? "").trim(), misi = String(fd.get("misi") ?? "").trim();
+  if (!visi || !misi) redirect(`/admin/konten/teks?error=${encodeURIComponent("Visi dan misi tidak boleh kosong.")}`);
+  const { error } = await sb.from("konten_situs").upsert([{ kunci: "visi", nilai: visi, updated_at: new Date().toISOString() }, { kunci: "misi", nilai: misi, updated_at: new Date().toISOString() }]);
+  if (error) redirect(`/admin/konten/teks?error=${encodeURIComponent(error.message)}`);
+  segarkan();
+  redirect(`/admin/konten/teks?ok=${encodeURIComponent("Teks tersimpan.")}`);
 }

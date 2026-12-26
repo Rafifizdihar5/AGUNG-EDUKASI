@@ -1,12 +1,12 @@
-import { TULISAN, VIDEO } from "@/lib/testimoni";
+import type { Tulisan, VideoTesti } from "@/lib/testimoni";
 import VideoCard from "./VideoCard";
 import Reveal from "./Reveal";
 import { SITE } from "@/lib/site";
 
-export default function Testimoni() {
+export default function Testimoni({ TULISAN, VIDEO, penuh = false }: { TULISAN: Tulisan[]; VIDEO: VideoTesti[]; penuh?: boolean }) {
   return (
     <section className="wrap py-8">
-      <Reveal><h2 className="h2">Cerita dari sekolah, komunitas, dan mitra</h2></Reveal>
+      {penuh ? <h1 className="text-3xl font-black tracking-tight sm:text-5xl">Cerita dari sekolah, komunitas, dan mitra</h1> : <Reveal><h2 className="h2">Cerita dari sekolah, komunitas, dan mitra</h2></Reveal>}
 
       <h3 className="mt-8 text-lg font-extrabold">Kata mereka</h3>
       <div className="mt-4 grid gap-5 md:grid-cols-3">

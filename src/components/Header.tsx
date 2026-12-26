@@ -9,6 +9,8 @@ const NAV = [
   { href: "/", label: "Beranda" },
   { href: "/tentang-kami", label: "Tentang Kami" },
   { href: "/program", label: "Program" },
+  { href: "/galeri", label: "Galeri" },
+  { href: "/artikel", label: "Artikel" },
   { href: "/kontak", label: "Kontak" },
 ];
 

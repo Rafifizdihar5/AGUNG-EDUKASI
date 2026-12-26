@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
 import LogoMitra from "@/components/LogoMitra";
+import { getMitra, getTeks } from "@/lib/konten";
 
 export const metadata: Metadata = { title: "Tentang Kami", description: "Agung Edukasi adalah fasilitator outing class dan edukasi luar kelas di Malang Raya, dipercaya lebih dari 100 lembaga dan telah menyelenggarakan 100+ event." };
 
-const MISI = [
-  "Menghubungkan teori di kelas dengan eksplorasi langsung di alam, industri, dan sejarah.",
-  "Merancang outing class lintas bidang yang bikin siswa penasaran, aktif, dan bebas bosan.",
-  "Mendampingi setiap kegiatan dengan standar aman dan praktis yang memudahkan guru serta sekolah.",
-];
+export const revalidate = 60;
 
-export default function Tentang() {
+export default async function Tentang() {
+  const [{ visi, misi }, mitra] = await Promise.all([getTeks(), getMitra()]);
   return (
     <div className="wrap max-w-3xl py-12">
       <h1 className="text-3xl font-black tracking-tight sm:text-5xl">Tentang Agung Edukasi</h1>
@@ -25,12 +23,12 @@ export default function Tentang() {
 
       <h2 className="mt-12 text-xl font-extrabold">Visi</h2>
       <p className="mt-3 rounded-3xl bg-laut p-7 text-xl font-extrabold leading-snug text-white sm:text-2xl">
-        Membawa ruang kelas ke dunia nyata agar belajar terasa hidup dan tak terlupakan.
+        {visi}
       </p>
 
       <h2 className="mt-10 text-xl font-extrabold">Misi</h2>
       <ol className="mt-4 space-y-3">
-        {MISI.map((m, i) => (
+        {misi.map((m, i) => (
           <li key={i} className="flex gap-4 rounded-2xl bg-awan p-5">
             <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-langit text-sm font-extrabold text-white">{i + 1}</span>
             <span className="leading-relaxed">{m}</span>
@@ -40,7 +38,7 @@ export default function Tentang() {
 
       <h2 className="mt-12 text-xl font-extrabold">Rekam jejak dan mitra</h2>
       <p className="mt-3 text-laut/80">Lebih dari {SITE.stat.event} event sudah kami selenggarakan untuk {SITE.stat.lembaga} lembaga.</p>
-      <div className="mt-8"><LogoMitra /></div>
+      <div className="mt-8"><LogoMitra mitra={mitra} /></div>
     </div>
   );
 }

@@ -18,6 +18,9 @@ export default function Footer() {
             <li><Link href="/program" className="hover:text-white">Katalog program</Link></li>
             <li><Link href="/booking" className="hover:text-white">Ajukan booking</Link></li>
             <li><Link href="/tentang-kami" className="hover:text-white">Tentang kami</Link></li>
+            <li><Link href="/galeri" className="hover:text-white">Galeri</Link></li>
+            <li><Link href="/testimoni" className="hover:text-white">Testimoni</Link></li>
+            <li><Link href="/artikel" className="hover:text-white">Artikel</Link></li>
             <li><Link href="/kontak" className="hover:text-white">Kontak</Link></li>
           </ul>
         </div>

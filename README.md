@@ -83,3 +83,25 @@ Tabel `pengaturan`, baris `kuota_harian`. Contoh: `update public.pengaturan set 
 
 ## Kontak WhatsApp admin tambahan
 Diatur di `src/lib/site.ts` pada `adminTambahan` (saat ini Rafif, 0812 5203 9429).
+
+# Tahap 4: CMS, statistik, dan ekspor
+
+## Setup
+1. Supabase > SQL Editor > jalankan `supabase/tahap4.sql` (setelah schema.sql dan tahap3.sql). Aman diulang.
+2. Upload kode ke GitHub, Vercel deploy otomatis. Tidak ada variabel baru.
+3. Masuk `/admin/konten`. Untuk **Mitra** dan **Testimoni**, klik **Impor data awal** agar logo dan video yang sekarang tampil bisa diedit dari dashboard.
+
+## Yang bisa dikelola dari dashboard (`/admin/konten`)
+- **Galeri**: foto (unggah) dan video (tempel tautan YouTube, Google Drive, atau .mp4).
+- **Testimoni**: tulisan atau video, dengan kategori Testimoni atau Recap.
+- **Artikel**: judul, slug, ringkasan, isi, gambar sampul, status Terbit/Draf. Format isi: paragraf dipisah baris kosong, `## Judul`, `### Sub judul`, `- daftar`, `**tebal**`, `[teks](https://tautan)`.
+- **Mitra**: logo instansi dan sekolah (unggah).
+- **Visi dan misi**: teks halaman Tentang Kami.
+
+Selama tabel masih kosong, website memakai data bawaan (logo dan video dari Drive), jadi tidak ada halaman yang kosong.
+
+## Statistik dan ekspor (`/admin`)
+Ringkasan jumlah permintaan, booking Deal, total peserta, peserta per bulan, dan status pembayaran. Tombol ekspor Excel (dua lembar: Booking dan Rekap Bulanan) atau CSV.
+
+## Halaman publik baru
+`/galeri` (dengan pratinjau foto dan video), `/testimoni`, `/artikel`, `/artikel/[slug]` (dengan data terstruktur Article untuk SEO). Semua masuk `sitemap.xml`.
