@@ -39,7 +39,11 @@ export async function ajukanBooking(fd: FormData): Promise<Hasil> {
     const { error } = await serviceClient().rpc("ajukan_booking", {
       p: { lembaga, alamat, pic, wa, jenjang, email, catatan, tanggal, program: dipilih.map((d) => ({ slug: d.p.slug, nama: d.p.nama, harga: d.p.harga, pax: d.pax })) },
     });
-    if (error) return { ok: false, error: error.code === "P0001" ? error.message : "Pengajuan belum bisa disimpan. Silakan coba lagi atau hubungi admin lewat WhatsApp." };
+    if (error) {
+      if (error.code === "P0001") return { ok: false, error: error.message };
+      console.error("[ajukan_booking] gagal:", error.code, error.message, error.hint ?? "");
+      return { ok: false, error: `Pengajuan belum bisa disimpan (kode galat: ${error.code || "KUNCI"}). Silakan coba lagi atau hubungi admin lewat WhatsApp.` };
+    }
     tersimpan = true;
   }
 

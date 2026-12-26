@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { adaServiceRole, serviceClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,33 @@ export default async function Diagnosa() {
     hasil.push({ nama: "Fungsi kuota_kalender()", ok: !k.err && !k.v?.error, info: k.err ?? k.v?.error?.message ?? "Ada", saran: "Jalankan supabase/tahap3.sql." });
   } else {
     hasil.push({ nama: "Koneksi Supabase", ok: false, info: "Dilewati karena URL atau anon key belum benar" });
+  }
+
+  // ---- Jalur pengajuan booking (memakai kunci service role seperti form publik) ----
+  if (url && svc) {
+    const s = adaServiceRole() ? serviceClient() : null;
+    const kunci = s ? await coba(async () => s.from("programs").select("id", { count: "exact", head: true })) : null;
+    const eKunci = kunci?.err ?? kunci?.v?.error?.message;
+    hasil.push({ nama: "Booking: kunci service role diterima Supabase", ok: !!kunci && !eKunci, info: eKunci ?? "Diterima",
+      saran: "Salin ulang kunci dari Supabase, Project Settings, API Keys: pakai service_role (legacy) atau secret key, BUKAN anon atau publishable key. Tempel utuh tanpa spasi, lalu Redeploy." });
+
+    const fn = s ? await coba(async () => s.rpc("ajukan_booking", { p: {} })) : null;
+    const kode = fn?.v?.error?.code; const pesan = fn?.err ?? fn?.v?.error?.message ?? "";
+    const fnOk = kode === "P0001";
+    hasil.push({ nama: "Booking: fungsi ajukan_booking() bisa dipanggil", ok: fnOk,
+      info: fnOk ? "Ada dan bisa dipanggil (uji kosong ditolak dengan benar, tidak ada data tersimpan)" : `${kode ?? ""} ${pesan}`.trim() || "Tidak ada respons",
+      saran: kode === "42501" || /permission denied/i.test(pesan) ? "Kunci yang dipakai bukan service_role. Ganti isi SUPABASE_SERVICE_ROLE_KEY di Vercel lalu Redeploy."
+        : /Invalid API key/i.test(pesan) ? "Kunci tidak dikenali. Salin ulang kunci service_role dan Redeploy."
+        : "Jalankan ulang supabase/tahap3.sql (versi terbaru) di SQL Editor, lalu coba lagi." });
+
+    const pax = s ? await coba(async () => s.from("booking_programs").select("pax", { head: true, count: "exact" })) : null;
+    const ePax = pax?.err ?? pax?.v?.error?.message;
+    hasil.push({ nama: "Booking: kolom peserta per program", ok: !!pax && !ePax, info: ePax ?? "Ada", saran: "Jalankan ulang supabase/tahap3.sql (versi terbaru)." });
+
+    const km = s ? await coba(async () => s.rpc("kuota_maks")) : null;
+    hasil.push({ nama: "Booking: kapasitas harian (kuota_maks)", ok: !!km && !km.err && !km.v?.error, info: km?.err ?? km?.v?.error?.message ?? `${km?.v?.data} peserta per hari`, saran: "Jalankan ulang supabase/tahap3.sql (versi terbaru)." });
+  } else if (url) {
+    hasil.push({ nama: "Booking: SUPABASE_SERVICE_ROLE_KEY", ok: false, info: "Kosong, form booking berjalan dalam mode demo dan tidak menyimpan", saran: "Isi variabel ini di Vercel lalu Redeploy." });
   }
   const gagal = hasil.filter((h) => !h.ok).length;
 
