@@ -2,10 +2,11 @@
 import { getPrograms } from "@/lib/data";
 import { adaServiceRole, serviceClient } from "@/lib/supabase/admin";
 import { JENJANG, KUOTA_MAKS, hariIniWIB, normalisasiWa, tanggalPanjang } from "@/lib/booking";
-import { SITE, waLinkKe } from "@/lib/site";
+import { ADMIN, waLinkKe } from "@/lib/site";
 
 export interface Ringkas { lembaga: string; pic: string; program: { nama: string; pax: number }[]; total: number; tanggal: string }
-export type Hasil = { ok: true; waUrl: string; waUrlRafif: string; tersimpan: boolean; ringkas: Ringkas } | { ok: false; error: string };
+export interface TujuanWa { no: number; nama: string; tampil: string; url: string }
+export type Hasil = { ok: true; tujuan: TujuanWa[]; tersimpan: boolean; ringkas: Ringkas } | { ok: false; error: string };
 
 const teks = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
@@ -32,7 +33,7 @@ export async function ajukanBooking(fd: FormData): Promise<Hasil> {
   if (dipilih.length === 0) return { ok: false, error: "Pilih minimal satu program." };
   if (dipilih.some((d) => !Number.isInteger(d.pax) || d.pax < 1)) return { ok: false, error: "Isi jumlah peserta (minimal 1) untuk setiap program." };
   const total = dipilih.reduce((a, d) => a + d.pax, 0);
-  if (total > KUOTA_MAKS) return { ok: false, error: `Total peserta ${total} melebihi batas ${KUOTA_MAKS} per hari. Kurangi jumlah peserta atau ajukan di tanggal terpisah.` };
+  if (!adaServiceRole() && total > KUOTA_MAKS) return { ok: false, error: `Total peserta ${total} melebihi batas ${KUOTA_MAKS} per hari.` };
 
   let tersimpan = false;
   if (adaServiceRole()) {
@@ -49,5 +50,5 @@ export async function ajukanBooking(fd: FormData): Promise<Hasil> {
 
   const ringkas: Ringkas = { lembaga, pic, total, tanggal, program: dipilih.map((d) => ({ nama: d.p.nama, pax: d.pax })) };
   const pesan = `Halo Agung Edukasi, saya ingin mengajukan booking.\n\nLembaga: ${lembaga}\nPIC: ${pic}\nTanggal: ${tanggalPanjang(tanggal)}\n\nProgram dan peserta:\n${ringkas.program.map((r) => `- ${r.nama}: ${r.pax} pax`).join("\n")}\nTotal peserta: ${total} pax\n\nMohon konfirmasinya. Terima kasih.`;
-  return { ok: true, tersimpan, ringkas, waUrl: waLinkKe(SITE.wa, pesan), waUrlRafif: waLinkKe(SITE.adminTambahan.wa, pesan) };
+  return { ok: true, tersimpan, ringkas, tujuan: ADMIN.map((a) => ({ no: a.no, nama: a.nama, tampil: a.tampil, url: waLinkKe(a.wa, pesan) })) };
 }

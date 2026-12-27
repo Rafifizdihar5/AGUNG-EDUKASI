@@ -57,3 +57,12 @@ export async function getTeks(): Promise<{ visi: string; misi: string[] }> {
   const misi = (peta.get("misi") ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
   return { visi: peta.get("visi")?.trim() || VISI_AWAL, misi: misi.length ? misi : MISI_AWAL };
 }
+
+export async function getKuotaUmum(): Promise<{ maks: number; min: number }> {
+  const sb = klien();
+  if (!sb) return { maks: 1000, min: 1 };
+  try {
+    const [a, b] = await Promise.all([sb.rpc("kuota_maks"), sb.rpc("kuota_min")]);
+    return { maks: typeof a.data === "number" ? a.data : 1000, min: typeof b.data === "number" ? b.data : 1 };
+  } catch { return { maks: 1000, min: 1 }; }
+}

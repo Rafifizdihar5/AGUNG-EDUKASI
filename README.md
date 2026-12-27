@@ -105,3 +105,22 @@ Ringkasan jumlah permintaan, booking Deal, total peserta, peserta per bulan, dan
 
 ## Halaman publik baru
 `/galeri` (dengan pratinjau foto dan video), `/testimoni`, `/artikel`, `/artikel/[slug]` (dengan data terstruktur Article untuk SEO). Semua masuk `sitemap.xml`.
+
+# Tahap 5: Google Sheet otomatis, tiga admin, dan batas peserta
+
+## 1. Batas peserta (maksimal dan minimal)
+Jalankan ulang `supabase/tahap3.sql` (aman diulang). Lalu atur dari dashboard di **Batas peserta** (`/admin/pengaturan`):
+- Batas umum: maksimal peserta per hari dan minimal peserta per pengajuan (total semua program).
+- Aturan khusus tanggal: batas berbeda untuk tanggal tertentu. Kosongkan kolom untuk memakai batas umum, kosongkan keduanya untuk menghapus aturan.
+Kalender dan form booking di website otomatis mengikuti batas ini, termasuk menonaktifkan tanggal yang tidak memenuhi minimal.
+
+## 2. Google Sheet yang terisi otomatis
+1. Jalankan `supabase/tahap5.sql`, lalu: `select nilai from public.rahasia where nama = 'token_sheet';` dan salin hasilnya.
+2. Buka spreadsheet Rekap Booking Agung Edukasi, menu Ekstensi, Apps Script. Tempel isi `apps-script/sinkron-sheet.gs`.
+3. Setelan Project, Properti Skrip: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (sama dengan di Vercel), `TOKEN_SHEET` (dari langkah 1).
+4. Jalankan fungsi `pasang`, setujui izinnya. Data masuk tiap 1 menit. Menu Agung Edukasi, Sinkron sekarang, untuk memperbarui langsung.
+Kolom TEAM 1, 2, 3 diisi manual lewat dropdown (ALL TEAM, HUDA, SIS, LINA, PUTRI, VITA, RIZKA, FANI, RAFIF) dan tidak tertimpa sinkronisasi.
+Mengganti token (jika bocor): `delete from public.rahasia where nama = 'token_sheet';` lalu jalankan ulang tahap5.sql dan perbarui TOKEN_SHEET.
+
+## 3. Admin WhatsApp
+Diatur di `src/lib/site.ts` (`ADMIN`): Admin 1 Huda, Admin 2 Lina, Admin 3 Rafif. Setelah pengajuan terkirim, pemesan memilih admin. Tanpa pilihan, otomatis ke Admin 1 setelah 10 detik.

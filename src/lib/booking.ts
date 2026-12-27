@@ -2,7 +2,7 @@
 export const KUOTA_MAKS = 1000;
 export const JENJANG = ["PAUD/TK", "SD/MI", "SMP/MTs", "SMA/SMK", "Mahasiswa", "Umum", "Komunitas", "Perusahaan"] as const;
 export type StatusTanggal = "tersedia" | "full" | "unavailable";
-export interface HariKuota { terpakai: number; status: StatusTanggal }
+export interface HariKuota { terpakai: number; status: StatusTanggal; maks?: number; min?: number }
 
 /** Tanggal hari ini di Waktu Indonesia Barat, format YYYY-MM-DD */
 export const hariIniWIB = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date());

@@ -133,13 +133,14 @@ function Toast() {
 function Melayang() {
   const [atas, setAtas] = useState(false);
   const [gelembung, setGelembung] = useState(false);
+  const path = usePathname();
   useEffect(() => {
     const f = () => setAtas(window.scrollY > 700);
     f(); window.addEventListener("scroll", f, { passive: true });
     let t: ReturnType<typeof setTimeout> | undefined;
-    try { if (!sessionStorage.getItem("ae-gelembung")) t = setTimeout(() => { setGelembung(true); sessionStorage.setItem("ae-gelembung", "1"); }, 9000); } catch { /* abaikan */ }
+    try { if (!path.startsWith("/booking") && !sessionStorage.getItem("ae-gelembung")) t = setTimeout(() => { setGelembung(true); sessionStorage.setItem("ae-gelembung", "1"); }, 9000); } catch { /* abaikan */ }
     return () => { window.removeEventListener("scroll", f); if (t) clearTimeout(t); };
-  }, []);
+  }, [path]);
   return (
     <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3">
       {gelembung && (

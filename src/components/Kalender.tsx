@@ -6,7 +6,7 @@ import Icon from "./Icon";
 const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export default function Kalender({ pax, value, onChange, versi = 0, kuota, onKuota }: { pax: number; value: string; onChange: (iso: string) => void; versi?: number; kuota: number; onKuota?: (n: number) => void }) {
+export default function Kalender({ pax, value, onChange, versi = 0, kuota, onData }: { pax: number; value: string; onChange: (iso: string) => void; versi?: number; kuota: number; onData?: (hari: Record<string, HariKuota>, maks: number, min: number) => void }) {
   const hariIni = hariIniWIB();
   const [bulan, setBulan] = useState((value || hariIni).slice(0, 7));
   const [hari, setHari] = useState<Record<string, HariKuota> | null>(null);
@@ -21,7 +21,7 @@ export default function Kalender({ pax, value, onChange, versi = 0, kuota, onKuo
     setHari(null); setGagal(false);
     fetch(`/api/kuota?bulan=${bulan}`)
       .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
-      .then((j) => { if (!batal) { setHari(j.hari); setDemo(!!j.demo); if (typeof j.kuotaMaks === "number") onKuota?.(j.kuotaMaks); } })
+      .then((j) => { if (!batal) { setHari(j.hari); setDemo(!!j.demo); onData?.(j.hari, typeof j.kuotaMaks === "number" ? j.kuotaMaks : kuota, typeof j.kuotaMin === "number" ? j.kuotaMin : 1); } })
       .catch(() => { if (!batal) setGagal(true); });
     return () => { batal = true; };
   }, [bulan, versi, ulang]);
@@ -44,8 +44,9 @@ export default function Kalender({ pax, value, onChange, versi = 0, kuota, onKuo
     if (!h) return { off: false };
     if (h.status === "unavailable") return { off: true, label: "Tutup" };
     if (h.status === "full") return { off: true, label: "Penuh" };
-    const sisa = kuota - h.terpakai;
+    const sisa = Math.max(0, (h.maks ?? kuota) - h.terpakai);
     if (sisa <= 0) return { off: true, label: "Penuh" };
+    if (pax > 0 && pax < (h.min ?? 1)) return { off: true, label: `Min ${h.min}` };
     if (pax > 0 && sisa < pax) return { off: true, label: `Sisa ${sisa}` };
     return { off: false, label: h.terpakai > 0 ? `Sisa ${sisa}` : undefined };
   }
@@ -102,7 +103,7 @@ export default function Kalender({ pax, value, onChange, versi = 0, kuota, onKuo
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-laut/60">
         <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-embun" />Tersedia</span>
         <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-langit" />Dipilih</span>
-        <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-awan ring-1 ring-laut/15" />Penuh, tutup, atau sisa kuota kurang</span>
+        <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-awan ring-1 ring-laut/15" />Penuh, tutup, sisa kuota kurang, atau di bawah minimal</span>
       </div>
       {demo && <p className="mt-3 text-xs text-laut/55">Mode demo: ketersediaan belum terhubung ke database.</p>}
     </div>

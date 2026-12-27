@@ -15,7 +15,7 @@ export default async function Kalender({ searchParams }: { searchParams: { bulan
   const { data } = await sb.rpc("kuota_kalender", { dari: `${bulan}-01`, sampai: `${bulan}-${pad(jumlah)}` });
   const km = await sb.rpc("kuota_maks");
   const KUOTA_MAKS = typeof km.data === "number" ? km.data : KUOTA_CADANGAN;
-  const peta = new Map<string, { terpakai: number; status: string }>((data ?? []).map((r: any) => [r.tanggal, r]));
+  const peta = new Map<string, { terpakai: number; status: string; maks: number; min: number }>((data ?? []).map((r: any) => [r.tanggal, r]));
   const tgl = /^\d{4}-\d{2}-\d{2}$/.test(searchParams.tgl ?? "") && searchParams.tgl!.startsWith(bulan) ? searchParams.tgl! : "";
 
   let hariItu: any[] = [], aturan: any = null;
@@ -41,11 +41,11 @@ export default async function Kalender({ searchParams }: { searchParams: { bulan
             {Array.from({ length: offset }, (_, i) => <span key={i} />)}
             {Array.from({ length: jumlah }, (_, i) => {
               const d = `${bulan}-${pad(i + 1)}`; const h = peta.get(d); const tutup = h && h.status !== "tersedia";
-              const penuh = !!h && h.terpakai >= KUOTA_MAKS;
+              const penuh = !!h && h.terpakai >= (h.maks ?? KUOTA_MAKS);
               return (
-                <Link key={d} href={`/admin/kalender?bulan=${bulan}&tgl=${d}`} aria-label={`${tanggalPanjang(d)}, terpakai ${h?.terpakai ?? 0} dari ${KUOTA_MAKS}${tutup ? ", " + (h!.status === "full" ? "ditandai penuh" : "ditutup") : ""}`}
+                <Link key={d} href={`/admin/kalender?bulan=${bulan}&tgl=${d}`} aria-label={`${tanggalPanjang(d)}, terpakai ${h?.terpakai ?? 0} dari ${h?.maks ?? KUOTA_MAKS}${tutup ? ", " + (h!.status === "full" ? "ditandai penuh" : "ditutup") : ""}`}
                   className={`flex min-h-[56px] flex-col items-center justify-center rounded-xl text-sm font-bold transition ${d === tgl ? "bg-langit text-white" : tutup ? "bg-red-100 text-red-700 hover:bg-red-200" : penuh ? "bg-amber-100 text-amber-800" : (h?.terpakai ?? 0) > 0 ? "bg-embun hover:bg-langit hover:text-white" : "bg-awan hover:bg-embun"} ${d === hariIni ? "ring-2 ring-laut/40" : ""}`}>
-                  {i + 1}<span className="text-[10px] font-semibold opacity-70">{tutup ? (h!.status === "full" ? "Penuh" : "Tutup") : `${h?.terpakai ?? 0}/${KUOTA_MAKS}`}</span>
+                  {i + 1}<span className="text-[10px] font-semibold opacity-70">{tutup ? (h!.status === "full" ? "Penuh" : "Tutup") : `${h?.terpakai ?? 0}/${h?.maks ?? KUOTA_MAKS}`}</span>
                 </Link>
               );
             })}
@@ -56,7 +56,7 @@ export default async function Kalender({ searchParams }: { searchParams: { bulan
           {!tgl ? <p className="text-sm text-laut/65">Pilih tanggal di kalender untuk melihat booking dan mengatur ketersediaan.</p> : (
             <>
               <h2 className="font-display text-lg font-black">{tanggalPanjang(tgl)}</h2>
-              <p className="text-sm text-laut/65">Terpakai {peta.get(tgl)?.terpakai ?? 0} dari {KUOTA_MAKS} pax (booking Deal)</p>
+              <p className="text-sm text-laut/65">Terpakai {peta.get(tgl)?.terpakai ?? 0} dari {peta.get(tgl)?.maks ?? KUOTA_MAKS} pax (booking Deal). Minimal per pengajuan: {peta.get(tgl)?.min ?? 1}. <Link href={`/admin/pengaturan?tgl=${tgl}`} className="font-bold text-langit hover:underline">Ubah batas tanggal ini</Link></p>
               <form action={aturTanggal} className="mt-4 space-y-3">
                 <input type="hidden" name="tanggal" value={tgl} /><input type="hidden" name="balik" value={`/admin/kalender?bulan=${bulan}&tgl=${tgl}`} />
                 <label className="block text-sm font-semibold">Status tanggal

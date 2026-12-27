@@ -238,3 +238,33 @@ export async function simpanTeks(fd: FormData) {
   segarkan();
   redirect(`/admin/konten/teks?ok=${encodeURIComponent("Teks tersimpan.")}`);
 }
+
+// ---------- Batas peserta (maksimal dan minimal) ----------
+const angkaAtauNull = (v: FormDataEntryValue | null) => {
+  const t = String(v ?? "").trim();
+  if (t === "") return null;
+  const n = Number(t);
+  return Number.isInteger(n) ? n : NaN;
+};
+
+export async function aturKuotaGlobal(fd: FormData) {
+  const sb = await butuhAdmin();
+  const maks = angkaAtauNull(fd.get("maks")), min = angkaAtauNull(fd.get("min"));
+  if (maks === null || min === null || Number.isNaN(maks) || Number.isNaN(min)) kembali(fd, undefined, "Isi batas maksimal dan minimal dengan bilangan bulat.");
+  const { error } = await sb.rpc("atur_kuota_global", { p_maks: maks, p_min: min });
+  if (error) kembali(fd, undefined, error.message);
+  revalidatePath("/", "layout");
+  kembali(fd, "Batas umum disimpan.");
+}
+
+export async function aturKuotaTanggal(fd: FormData) {
+  const sb = await butuhAdmin();
+  const tgl = String(fd.get("tanggal") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) kembali(fd, undefined, "Pilih tanggal yang valid.");
+  const maks = angkaAtauNull(fd.get("maks")), min = angkaAtauNull(fd.get("min"));
+  if (Number.isNaN(maks) || Number.isNaN(min)) kembali(fd, undefined, "Batas harus berupa bilangan bulat atau dikosongkan.");
+  const { error } = await sb.rpc("atur_kuota_tanggal", { tgl, p_maks: maks, p_min: min, cat: String(fd.get("catatan") ?? "") });
+  if (error) kembali(fd, undefined, error.message);
+  revalidatePath("/", "layout");
+  kembali(fd, maks === null && min === null ? "Aturan khusus tanggal dihapus, kembali ke batas umum." : "Aturan tanggal disimpan.");
+}

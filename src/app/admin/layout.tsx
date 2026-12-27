@@ -18,6 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Link href="/admin" className="hover:text-langit">Ringkasan</Link>
               <Link href="/admin/booking" className="hover:text-langit">Booking</Link>
               <Link href="/admin/kalender" className="hover:text-langit">Kalender</Link>
+              <Link href="/admin/pengaturan" className="hover:text-langit">Batas peserta</Link>
               <Link href="/admin/program" className="hover:text-langit">Program</Link>
               <Link href="/admin/konten" className="hover:text-langit">Konten</Link>
               <Link href="/admin/diagnosa" className="text-laut/60 hover:text-langit">Diagnosa</Link>

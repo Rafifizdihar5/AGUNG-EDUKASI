@@ -5,7 +5,7 @@ import { tanggalPanjang } from "@/lib/booking";
 export const dynamic = "force-dynamic";
 const BAYAR: Record<string, string> = { belum_bayar: "Belum bayar", dp: "DP", lunas: "Lunas", dibatalkan: "Dibatalkan" };
 const STATUS: Record<string, string> = { pending: "Antrean", deal: "Deal", ditolak: "Ditolak" };
-const HEAD = ["Kode Booking", "Tanggal Kegiatan", "Lembaga", "Jenjang", "PIC", "WhatsApp", "Program (peserta)", "Total Pax", "Status Booking", "Status Bayar", "Catatan Bayar", "Diajukan"];
+const HEAD = ["Kode Booking", "Tanggal Kegiatan", "Lembaga", "Jenjang", "PIC", "WhatsApp", "Program (peserta)", "Total Pax", "Status Booking", "Status Bayar", "Catatan Bayar", "Diajukan", "TEAM 1", "TEAM 2", "TEAM 3"];
 
 export async function GET(req: Request) {
   const sb = createClient();
@@ -27,6 +27,7 @@ export async function GET(req: Request) {
     (b.booking_programs ?? []).map((p: any) => `${p.nama} (${p.pax ?? b.pax})`).join("; "),
     b.pax, STATUS[b.status], b.status === "deal" ? BAYAR[b.pembayaran] : "-", b.catatan_bayar ?? "",
     new Intl.DateTimeFormat("id-ID", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Jakarta" }).format(new Date(b.created_at)),
+    "", "", "",
   ]);
   const nama = `rekap-booking-${new Date().toISOString().slice(0, 10)}`;
 
@@ -42,7 +43,7 @@ export async function GET(req: Request) {
   }
   const th = (value: string) => ({ value, fontWeight: "bold" as const, backgroundColor: "#DCEBFF" });
   const buf = await writeExcelFile([
-    { sheet: "Booking", data: [HEAD.map(th), ...baris.map((r) => r.map((v, i) => (i === 7 ? { value: Number(v), type: Number } : { value: String(v ?? "") })))], columns: [{ width: 18 }, { width: 14 }, { width: 28 }, { width: 12 }, { width: 18 }, { width: 16 }, { width: 50 }, { width: 10 }, { width: 14 }, { width: 14 }, { width: 24 }, { width: 18 }], stickyRowsCount: 1 },
+    { sheet: "Booking", data: [HEAD.map(th), ...baris.map((r) => r.map((v, i) => (i === 7 ? { value: Number(v), type: Number } : { value: String(v ?? "") })))], columns: [{ width: 18 }, { width: 14 }, { width: 28 }, { width: 12 }, { width: 18 }, { width: 16 }, { width: 50 }, { width: 10 }, { width: 14 }, { width: 14 }, { width: 24 }, { width: 18 }, { width: 12 }, { width: 12 }, { width: 12 }], stickyRowsCount: 1 },
     { sheet: "Rekap Bulanan", data: [["Bulan", "Jumlah Booking Deal", "Total Peserta"].map(th), ...Array.from(bulan.entries()).sort().map(([k, c]) => [{ value: k }, { value: c.n, type: Number }, { value: c.pax, type: Number }])], columns: [{ width: 14 }, { width: 22 }, { width: 16 }] },
   ]).toBuffer();
   return new Response(new Uint8Array(buf), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${nama}.xlsx"` } });

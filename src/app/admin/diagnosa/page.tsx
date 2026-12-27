@@ -33,10 +33,10 @@ export default async function Diagnosa() {
     hasil.push({ nama: "Fungsi is_admin()", ok: !adm.err && !adm.v?.error, info: adm.err ?? adm.v?.error?.message ?? (adm.v?.data ? "Ada, akunmu terdaftar sebagai admin" : "Ada, tetapi emailmu BELUM terdaftar di tabel admins"),
       saran: "Jalankan supabase/schema.sql. Pastikan email di baris INSERT bagian bawah sama dengan email loginmu." });
 
-    for (const t of ["programs", "admins", "bookings", "booking_programs", "payment_log", "date_rules"]) {
+    for (const t of ["programs", "admins", "bookings", "booking_programs", "payment_log", "date_rules", "aturan_kuota", "pengaturan", "galeri", "testimoni", "artikel", "mitra", "konten_situs"]) {
       const r = await coba(async () => sb.from(t).select("*", { count: "exact", head: true }));
       const e = r.err ?? r.v?.error?.message;
-      hasil.push({ nama: `Tabel ${t}`, ok: !e, info: e ?? `Ada (${r.v?.count ?? 0} baris)`, saran: t === "programs" || t === "admins" ? "Jalankan supabase/schema.sql." : "Jalankan supabase/tahap3.sql setelah schema.sql." });
+      hasil.push({ nama: `Tabel ${t}`, ok: !e, info: e ?? `Ada (${r.v?.count ?? 0} baris)`, saran: t === "programs" || t === "admins" ? "Jalankan supabase/schema.sql." : ["galeri", "testimoni", "artikel", "mitra", "konten_situs"].includes(t) ? "Jalankan supabase/tahap4.sql." : "Jalankan supabase/tahap3.sql (versi terbaru) setelah schema.sql." });
     }
     const k = await coba(async () => sb.rpc("kuota_kalender", { dari: "2027-01-01", sampai: "2027-01-02" }));
     hasil.push({ nama: "Fungsi kuota_kalender()", ok: !k.err && !k.v?.error, info: k.err ?? k.v?.error?.message ?? "Ada", saran: "Jalankan supabase/tahap3.sql." });
@@ -65,6 +65,9 @@ export default async function Diagnosa() {
     const ePax = pax?.err ?? pax?.v?.error?.message;
     hasil.push({ nama: "Booking: kolom peserta per program", ok: !!pax && !ePax, info: ePax ?? "Ada", saran: "Jalankan ulang supabase/tahap3.sql (versi terbaru)." });
 
+    const rs = s ? await coba(async () => s.rpc("rekap_booking", { token: "uji" })) : null;
+    const rsOk = rs?.v?.error?.code === "P0001";
+    hasil.push({ nama: "Sinkron Google Sheet: fungsi rekap_booking()", ok: rsOk, info: rsOk ? "Ada (token uji ditolak dengan benar)" : rs?.err ?? rs?.v?.error?.message ?? "Tidak ada respons", saran: "Jalankan supabase/tahap5.sql." });
     const km = s ? await coba(async () => s.rpc("kuota_maks")) : null;
     hasil.push({ nama: "Booking: kapasitas harian (kuota_maks)", ok: !!km && !km.err && !km.v?.error, info: km?.err ?? km?.v?.error?.message ?? `${km?.v?.data} peserta per hari`, saran: "Jalankan ulang supabase/tahap3.sql (versi terbaru)." });
   } else if (url) {
