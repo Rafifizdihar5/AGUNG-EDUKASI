@@ -124,3 +124,7 @@ Mengganti token (jika bocor): `delete from public.rahasia where nama = 'token_sh
 
 ## 3. Admin WhatsApp
 Diatur di `src/lib/site.ts` (`ADMIN`): Admin 1 Huda, Admin 2 Lina, Admin 3 Rafif. Setelah pengajuan terkirim, pemesan memilih admin. Tanpa pilihan, otomatis ke Admin 1 setelah 10 detik.
+
+# Pembaruan dashboard: ringkasan grafis dan rekap ke Google Sheets
+- `/admin` kini menampilkan grafik lingkaran (status pengajuan, status pembayaran, jenjang pemesan), grafik peserta per bulan, program terlaris, dan keterisian kuota 14 hari ke depan. Tersedia filter periode: Semua waktu, Tahun ini, Bulan ini (menurut tanggal kegiatan). Booking Deal berstatus Dibatalkan tidak dihitung sebagai peserta.
+- Unduhan Excel diganti tautan ke Google Sheets yang terhubung otomatis. CSV tetap tersedia. Alamat sheet ada di `src/lib/site.ts` (`rekapSheetUrl`), bisa diganti lewat variabel `NEXT_PUBLIC_REKAP_SHEET_URL`.

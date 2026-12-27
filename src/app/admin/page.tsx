@@ -1,65 +1,67 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { NAMA_BULAN } from "@/lib/booking";
+import { hariIniWIB, tambahHari } from "@/lib/booking";
+import { hitungStatistik, type BarisBooking, type Periode } from "@/lib/statistik";
+import { SITE } from "@/lib/site";
+import { BarProgram, Donut, KolomBulanan, StripKuota, type HariKuotaAdmin } from "@/components/admin/Grafik";
 
-const BAYAR: Record<string, string> = { belum_bayar: "Belum bayar", dp: "DP", lunas: "Lunas", dibatalkan: "Dibatalkan" };
+export const dynamic = "force-dynamic";
 const ribuan = (n: number) => new Intl.NumberFormat("id-ID").format(n);
+const PERIODE: [Periode, string][] = [["semua", "Semua waktu"], ["tahun", "Tahun ini"], ["bulan", "Bulan ini"]];
 
-export default async function Ringkasan() {
+export default async function Ringkasan({ searchParams }: { searchParams: { periode?: string } }) {
+  const periode = (PERIODE.find(([k]) => k === searchParams.periode)?.[0] ?? "semua") as Periode;
+  const hariIni = hariIniWIB();
   const sb = createClient();
-  const [{ count: total }, { count: terbit }, { data }] = await Promise.all([
+  const [{ count: total }, { count: terbit }, { data }, kuota] = await Promise.all([
     sb.from("programs").select("*", { count: "exact", head: true }),
     sb.from("programs").select("*", { count: "exact", head: true }).eq("published", true),
-    sb.from("bookings").select("tanggal,pax,status,pembayaran"),
+    sb.from("bookings").select("tanggal,pax,status,pembayaran,jenjang,booking_programs(nama,pax)").limit(5000),
+    sb.rpc("kuota_kalender", { dari: hariIni, sampai: tambahHari(hariIni, 13) }),
   ]);
-  const b = (data ?? []) as { tanggal: string; pax: number; status: string; pembayaran: string }[];
-  const antre = b.filter((x) => x.status === "pending").length;
-  const deal = b.filter((x) => x.status === "deal");
-  const aktif = deal.filter((x) => x.pembayaran !== "dibatalkan");
-  const perBulan = new Map<string, { n: number; pax: number }>();
-  for (const x of aktif) { const k = x.tanggal.slice(0, 7); const c = perBulan.get(k) ?? { n: 0, pax: 0 }; c.n++; c.pax += x.pax; perBulan.set(k, c); }
-  const bulan = Array.from(perBulan.entries()).sort().slice(-8);
-  const maks = Math.max(1, ...bulan.map(([, c]) => c.pax));
-  const bayar = Object.entries(BAYAR).map(([k, v]) => [v, deal.filter((x) => x.pembayaran === k).length] as const);
+  const s = hitungStatistik((data ?? []) as BarisBooking[], periode, hariIni);
+  const hariKuota: HariKuotaAdmin[] = ((kuota.data ?? []) as { tanggal: string; terpakai: number; status: string; maks: number }[]).map((r) => ({ tanggal: r.tanggal, terpakai: r.terpakai, status: r.status, maks: r.maks }));
+
+  const kartu: [string, string, string, string][] = [
+    [String(s.antre), "menunggu persetujuan", "/admin/booking?tab=antrean", "text-amber-600"],
+    [String(s.deal), "booking Deal", "/admin/booking?tab=deal", "text-langit"],
+    [ribuan(s.totalPax), "peserta (Deal aktif)", "/admin/booking?tab=deal", "text-langit"],
+    [`${terbit ?? 0}/${total ?? 0}`, "program tampil", "/admin/program", "text-langit"],
+  ];
 
   return (
     <div>
-      <h1 className="text-2xl font-black">Ringkasan</h1>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Link href="/admin/booking?tab=antrean" className="rounded-3xl bg-white p-6 transition hover:shadow-lg"><p className="text-3xl font-black text-langit">{antre}</p><p className="text-sm text-laut/70">permintaan menunggu persetujuan</p></Link>
-        <Link href="/admin/booking?tab=deal" className="rounded-3xl bg-white p-6 transition hover:shadow-lg"><p className="text-3xl font-black text-langit">{deal.length}</p><p className="text-sm text-laut/70">booking Deal</p></Link>
-        <div className="rounded-3xl bg-white p-6"><p className="text-3xl font-black text-langit">{ribuan(aktif.reduce((a, x) => a + x.pax, 0))}</p><p className="text-sm text-laut/70">total peserta (Deal aktif)</p></div>
-        <Link href="/admin/program" className="rounded-3xl bg-white p-6 transition hover:shadow-lg"><p className="text-3xl font-black text-langit">{terbit ?? 0}<span className="text-lg text-laut/50">/{total ?? 0}</span></p><p className="text-sm text-laut/70">program tampil di website</p></Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-black">Ringkasan</h1>
+        <nav aria-label="Periode" className="flex gap-1.5 rounded-full bg-white p-1">
+          {PERIODE.map(([k, l]) => <Link key={k} href={`/admin?periode=${k}`} aria-current={k === periode ? "page" : undefined} className={`min-h-[40px] rounded-full px-4 py-2 text-sm font-bold transition ${k === periode ? "bg-langit text-white" : "text-laut/70 hover:text-langit"}`}>{l}</Link>)}
+        </nav>
+      </div>
+      <p className="mt-1 text-sm text-laut/60">Periode mengikuti tanggal kegiatan. Booking Deal berstatus Dibatalkan tidak dihitung sebagai peserta.</p>
+
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {kartu.map(([n, l, h, w]) => <Link key={l} href={h} className="rounded-3xl bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg"><p className={`font-display text-4xl font-black ${w}`}>{n}</p><p className="mt-1 text-sm text-laut/70">{l}</p></Link>)}
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <section className="rounded-3xl bg-white p-6" aria-labelledby="h-bulan">
-          <h2 id="h-bulan" className="font-display text-lg font-black">Peserta per bulan (booking Deal)</h2>
-          {bulan.length === 0 ? <p className="mt-3 text-sm text-laut/60">Belum ada booking Deal.</p> : (
-            <ul className="mt-4 space-y-3">
-              {bulan.map(([k, c]) => (
-                <li key={k} className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-3 text-sm">
-                  <span className="font-semibold">{NAMA_BULAN[Number(k.slice(5)) - 1]} {k.slice(0, 4)}</span>
-                  <span className="h-3 overflow-hidden rounded-full bg-awan"><span className="block h-full rounded-full bg-langit" style={{ width: `${(c.pax / maks) * 100}%` }} /></span>
-                  <span className="text-right"><strong>{ribuan(c.pax)}</strong> pax <span className="text-laut/50">· {c.n} booking</span></span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section className="rounded-3xl bg-white p-6" aria-labelledby="h-bayar">
-          <h2 id="h-bayar" className="font-display text-lg font-black">Status pembayaran</h2>
-          <ul className="mt-4 space-y-2 text-sm">{bayar.map(([k, n]) => <li key={k} className="flex justify-between rounded-xl bg-awan px-3 py-2"><span>{k}</span><strong>{n}</strong></li>)}</ul>
-        </section>
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <Donut judul="Status pengajuan" data={s.status} pusat={String(s.total)} keterangan="pengajuan" />
+        <Donut judul="Status pembayaran" data={s.bayar} pusat={String(s.deal)} keterangan="booking Deal" kosong="Belum ada Deal" />
+        <Donut judul="Jenjang pemesan" data={s.jenjang} pusat={String(s.aktif)} keterangan="Deal aktif" kosong="Belum ada Deal" />
       </div>
 
-      <section className="mt-6 rounded-3xl bg-white p-6" aria-labelledby="h-ekspor">
-        <h2 id="h-ekspor" className="font-display text-lg font-black">Ekspor rekap booking</h2>
-        <p className="mt-1 text-sm text-laut/65">Kolom: kode, tanggal, lembaga, PIC, WhatsApp, program, peserta, dan status bayar. File Excel juga memuat lembar rekap bulanan.</p>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[3fr_2fr]">
+        <KolomBulanan data={s.perBulan} />
+        <BarProgram data={s.programTop} />
+      </div>
+      <div className="mt-4"><StripKuota data={hariKuota} /></div>
+
+      <section className="mt-4 rounded-3xl bg-white p-6" aria-labelledby="h-ekspor">
+        <h2 id="h-ekspor" className="font-display text-lg font-black">Rekap booking</h2>
+        <p className="mt-1 text-sm text-laut/65">Spreadsheet terhubung langsung ke website dan diperbarui otomatis tiap 1 menit, lengkap dengan kolom TEAM 1 sampai 3. Tidak perlu unduh atau unggah ulang.</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <a href="/admin/ekspor?format=xlsx" className="btn-primary">Unduh Excel (Deal)</a>
+          <a href={SITE.rekapSheetUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">Buka Google Sheets</a>
           <a href="/admin/ekspor?format=csv" className="btn-ghost">Unduh CSV (Deal)</a>
-          <a href="/admin/ekspor?format=xlsx&status=semua" className="btn-ghost">Excel semua status</a>
+          <a href="/admin/ekspor?format=csv&status=semua" className="btn-ghost">CSV semua status</a>
         </div>
       </section>
     </div>

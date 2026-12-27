@@ -6,6 +6,7 @@ export const SITE = {
   wa: "6282231484263",
   email: "agungedukasi07@gmail.com",
   ig: "Agungeducation",
+  rekapSheetUrl: process.env.NEXT_PUBLIC_REKAP_SHEET_URL ?? "https://docs.google.com/spreadsheets/d/19HxpnJCqOiqGdXS0dfM2HeXvPxvSnIiJzfdrnjc_Fdk/edit?usp=sharing",
   igUrl: "https://www.instagram.com/agungeducation/",
   alamat: "Ruko Singhasari Utama Kav. 8, Jl. Kertanegara No. 103, Candirenggo, Singosari, Kab. Malang",
   stat: { lembaga: "100+", event: "100+", program: "17" },
