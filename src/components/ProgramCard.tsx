@@ -1,43 +1,46 @@
 "use client";
 import Link from "next/link";
-import type { Program } from "@/lib/programs";
+import { KATEGORI_META, type Program } from "@/lib/programs";
 import { rupiah } from "@/lib/site";
 import ProgramCover from "./ProgramCover";
-import Tilt from "./Tilt";
 import Icon from "./Icon";
 import { useApp } from "./AppProvider";
+
+/** Pemisah bergaya sobekan tiket: tanda khas yang sama dipakai di hero dan ringkasan booking. */
+export function Sobekan() {
+  return (
+    <div aria-hidden className="relative">
+      <span className="absolute -left-2.5 -top-2.5 h-5 w-5 rounded-full border border-laut/10 bg-white" />
+      <span className="absolute -right-2.5 -top-2.5 h-5 w-5 rounded-full border border-laut/10 bg-white" />
+      <div className="border-t border-dashed border-laut/20" />
+    </div>
+  );
+}
 
 export default function ProgramCard({ program: x }: { program: Program }) {
   const { inPlan, toggle, bukaDetail } = useApp();
   const ada = inPlan(x.slug);
+  const meta = KATEGORI_META[x.kategori];
   return (
-    <Tilt className="rounded-3xl hover:shadow-2xl hover:shadow-langit/20">
-      <article className="relative overflow-hidden rounded-3xl border border-laut/10 bg-white">
-        <ProgramCover program={x} className="h-44" />
-        <div className="absolute right-3 top-3 z-10 flex gap-2">
-          <button onClick={() => bukaDetail(x.slug)} aria-label={`Lihat cepat ${x.nama}`} className="icon-btn bg-white/90 text-laut shadow hover:bg-white hover:text-langit"><Icon name="eye" className="h-5 w-5" /></button>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-laut/10 bg-white transition-colors duration-200 hover:border-langit/40">
+      <ProgramCover program={x} className="aspect-[3/2]" />
+      <div className="flex-1 p-5">
+        <p className="flex items-center gap-2 text-sm text-mute"><i aria-hidden className="h-2 w-2 rounded-full" style={{ background: meta.titik }} />{meta.pendek}</p>
+        <h3 className="mt-2 font-display text-lg font-semibold leading-snug">
+          <Link href={`/program/${x.slug}`} className="after:absolute after:inset-0 after:content-[''] hover:text-langit-dark">{x.nama}</Link>
+        </h3>
+        <p className="mt-2 line-clamp-2 text-sm text-sub">{x.ringkas}</p>
+        <p className="mt-3 text-sm text-mute">{x.durasi} di {x.lokasi}</p>
+      </div>
+      <Sobekan />
+      <div className="relative z-10 flex items-center justify-between gap-3 px-5 py-3">
+        <p className="font-display text-lg font-semibold">{rupiah(x.harga)}<span className="text-sm font-normal text-mute"> /pax</span></p>
+        <div className="flex gap-1">
+          <button onClick={() => bukaDetail(x.slug)} aria-label={`Lihat cepat ${x.nama}`} className="icon-btn text-sub hover:bg-awan hover:text-langit-dark"><Icon name="eye" className="h-5 w-5" /></button>
           <button onClick={() => toggle(x.slug)} aria-pressed={ada} aria-label={ada ? `Hapus ${x.nama} dari rencana` : `Tambah ${x.nama} ke rencana`}
-            className={`icon-btn shadow ${ada ? "bg-langit text-white" : "bg-white/90 text-laut hover:bg-white hover:text-langit"}`}><Icon name={ada ? "check" : "plus"} className="h-5 w-5" /></button>
+            className={`icon-btn ${ada ? "bg-langit text-white" : "text-sub hover:bg-awan hover:text-langit-dark"}`}><Icon name={ada ? "check" : "plus"} className="h-5 w-5" /></button>
         </div>
-        <div className="relative">
-          <span aria-hidden className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-white ring-1 ring-laut/10" />
-          <span aria-hidden className="absolute -right-3 -top-3 h-6 w-6 rounded-full bg-white ring-1 ring-laut/10" />
-          <div className="border-t-2 border-dashed border-laut/15" />
-        </div>
-        <div className="p-5">
-          <h3 className="text-lg font-black leading-snug">
-            <Link href={`/program/${x.slug}`} className="after:absolute after:inset-0 after:content-[''] hover:text-langit">{x.nama}</Link>
-          </h3>
-          <p className="mt-2 line-clamp-2 text-sm text-laut/70">{x.ringkas}</p>
-          <div className="mt-4 flex items-end justify-between">
-            <div>
-              <p className="text-xs text-laut/60">mulai dari</p>
-              <p className="font-display text-xl font-black">{rupiah(x.harga)}<span className="text-xs font-semibold text-laut/60"> /pax</span></p>
-            </div>
-            <span className="rounded-full bg-embun px-3 py-1 text-xs font-bold text-langit-dark">{x.durasi}</span>
-          </div>
-        </div>
-      </article>
-    </Tilt>
+      </div>
+    </article>
   );
 }

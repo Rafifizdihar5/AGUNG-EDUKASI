@@ -21,14 +21,14 @@ export default async function Pengaturan({ searchParams }: { searchParams: { ok?
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-black">Batas peserta</h1>
-      <p className="mt-1 text-sm text-laut/65">Maksimal adalah kapasitas peserta dalam satu hari. Minimal adalah jumlah peserta terkecil yang boleh diajukan dalam satu pengajuan (total semua program).</p>
+      <h1 className="text-2xl font-semibold">Batas peserta</h1>
+      <p className="mt-1 text-sm text-mute">Maksimal adalah kapasitas peserta dalam satu hari. Minimal adalah jumlah peserta terkecil yang boleh diajukan dalam satu pengajuan (total semua program).</p>
       {searchParams.ok && <p role="status" className="mt-4 rounded-xl bg-embun p-3 text-sm font-semibold">{searchParams.ok}</p>}
       {searchParams.error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
 
-      <section className="mt-6 rounded-3xl bg-white p-6" aria-labelledby="h-umum">
-        <h2 id="h-umum" className="font-display text-lg font-black">Batas umum</h2>
-        <p className="text-sm text-laut/65">Berlaku untuk semua tanggal yang tidak punya aturan khusus. Saat ini: maksimal <strong>{ribuan(maks)}</strong>, minimal <strong>{ribuan(min)}</strong>.</p>
+      <section className="mt-6 rounded-2xl bg-white p-6" aria-labelledby="h-umum">
+        <h2 id="h-umum" className="font-display text-lg font-semibold">Batas umum</h2>
+        <p className="text-sm text-mute">Berlaku untuk semua tanggal yang tidak punya aturan khusus. Saat ini: maksimal <strong>{ribuan(maks)}</strong>, minimal <strong>{ribuan(min)}</strong>.</p>
         <form action={aturKuotaGlobal} className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <input type="hidden" name="balik" value="/admin/pengaturan" />
           <label className="block text-sm font-semibold">Maksimal peserta per hari<input name="maks" type="number" min={1} max={100000} required defaultValue={maks} className={input} /></label>
@@ -37,9 +37,9 @@ export default async function Pengaturan({ searchParams }: { searchParams: { ok?
         </form>
       </section>
 
-      <section className="mt-6 rounded-3xl bg-white p-6" aria-labelledby="h-tgl">
-        <h2 id="h-tgl" className="font-display text-lg font-black">Aturan khusus tanggal</h2>
-        <p className="text-sm text-laut/65">Untuk tanggal tertentu, misalnya kapasitas lokasi terbatas. Kosongkan salah satu kolom untuk memakai batas umum. Kosongkan keduanya untuk menghapus aturan.</p>
+      <section className="mt-6 rounded-2xl bg-white p-6" aria-labelledby="h-tgl">
+        <h2 id="h-tgl" className="font-display text-lg font-semibold">Aturan khusus tanggal</h2>
+        <p className="text-sm text-mute">Untuk tanggal tertentu, misalnya kapasitas lokasi terbatas. Kosongkan salah satu kolom untuk memakai batas umum. Kosongkan keduanya untuk menghapus aturan.</p>
         <form action={aturKuotaTanggal} className="mt-4 grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="balik" value="/admin/pengaturan" />
           <label className="block text-sm font-semibold sm:col-span-2">Tanggal<input name="tanggal" type="date" min={hariIniWIB()} required defaultValue={tglAwal} className={input} /></label>
@@ -48,17 +48,17 @@ export default async function Pengaturan({ searchParams }: { searchParams: { ok?
           <label className="block text-sm font-semibold sm:col-span-2">Catatan internal (opsional)<input name="catatan" defaultValue={edit?.catatan ?? ""} className={input} /></label>
           <div className="sm:col-span-2"><button className="btn-primary">Simpan aturan tanggal</button></div>
         </form>
-        <p className="mt-4 rounded-xl bg-awan p-3 text-xs text-laut/65">Menurunkan batas maksimal di bawah jumlah booking Deal yang sudah ada tidak membatalkan booking tersebut. Pengajuan baru dan persetujuan berikutnya yang akan dibatasi.</p>
+        <p className="mt-4 rounded-xl bg-awan p-3 text-xs text-mute">Menurunkan batas maksimal di bawah jumlah booking Deal yang sudah ada tidak membatalkan booking tersebut. Pengajuan baru dan persetujuan berikutnya yang akan dibatasi.</p>
 
-        <h3 className="mt-6 text-sm font-black">Aturan yang akan datang</h3>
-        {rows.length === 0 ? <p className="mt-2 text-sm text-laut/60">Belum ada aturan khusus.</p> : (
+        <h3 className="mt-6 text-sm font-semibold">Aturan yang akan datang</h3>
+        {rows.length === 0 ? <p className="mt-2 text-sm text-mute">Belum ada aturan khusus.</p> : (
           <ul className="mt-2 divide-y divide-laut/10 text-sm">
             {rows.map((r) => (
               <li key={r.tanggal} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <span><span className="font-bold">{tanggalPanjang(r.tanggal)}</span><span className="block text-laut/65">Maksimal {r.maks !== null ? ribuan(r.maks) : `umum (${ribuan(maks)})`}, minimal {r.min !== null ? ribuan(r.min) : `umum (${ribuan(min)})`}{r.catatan ? ` · ${r.catatan}` : ""}</span></span>
+                <span><span className="font-semibold">{tanggalPanjang(r.tanggal)}</span><span className="block text-mute">Maksimal {r.maks !== null ? ribuan(r.maks) : `umum (${ribuan(maks)})`}, minimal {r.min !== null ? ribuan(r.min) : `umum (${ribuan(min)})`}{r.catatan ? ` · ${r.catatan}` : ""}</span></span>
                 <span className="flex gap-3">
-                  <Link href={`/admin/pengaturan?tgl=${r.tanggal}`} className="font-bold text-langit hover:underline">Ubah</Link>
-                  <form action={aturKuotaTanggal}><input type="hidden" name="balik" value="/admin/pengaturan" /><input type="hidden" name="tanggal" value={r.tanggal} /><button className="font-bold text-red-600 hover:underline">Hapus</button></form>
+                  <Link href={`/admin/pengaturan?tgl=${r.tanggal}`} className="font-semibold text-langit hover:underline">Ubah</Link>
+                  <form action={aturKuotaTanggal}><input type="hidden" name="balik" value="/admin/pengaturan" /><input type="hidden" name="tanggal" value={r.tanggal} /><button className="font-semibold text-red-600 hover:underline">Hapus</button></form>
                 </span>
               </li>
             ))}

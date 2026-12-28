@@ -77,19 +77,19 @@ export default async function Diagnosa() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-black">Diagnosa sistem</h1>
-      <p className="mt-2 text-sm text-laut/70">Halaman ini hanya menampilkan ada atau tidaknya pengaturan, tidak pernah menampilkan nilai kunci.</p>
-      <p className={`mt-4 rounded-xl p-3 text-sm font-bold ${gagal ? "bg-red-50 text-red-700" : "bg-embun text-langit-dark"}`}>{gagal ? `${gagal} pemeriksaan gagal. Perbaiki dari atas ke bawah.` : "Semua pemeriksaan lolos."}</p>
+      <h1 className="text-2xl font-semibold">Diagnosa sistem</h1>
+      <p className="mt-2 text-sm text-sub">Halaman ini hanya menampilkan ada atau tidaknya pengaturan, tidak pernah menampilkan nilai kunci.</p>
+      <p className={`mt-4 rounded-xl p-3 text-sm font-semibold ${gagal ? "bg-red-50 text-red-700" : "bg-embun text-langit-dark"}`}>{gagal ? `${gagal} pemeriksaan gagal. Perbaiki dari atas ke bawah.` : "Semua pemeriksaan lolos."}</p>
       <ul className="mt-4 space-y-2">
         {hasil.map((h) => (
-          <li key={h.nama} className="rounded-2xl bg-white p-4 text-sm">
-            <p className="flex items-center gap-2 font-bold"><span aria-hidden className={h.ok ? "text-emerald-600" : "text-red-600"}>{h.ok ? "✓" : "✗"}</span><span className="sr-only">{h.ok ? "Lolos:" : "Gagal:"}</span>{h.nama}</p>
-            <p className="mt-1 text-laut/70">{h.info}</p>
+          <li key={h.nama} className="rounded-xl bg-white p-4 text-sm">
+            <p className="flex items-center gap-2 font-semibold"><span aria-hidden className={h.ok ? "text-emerald-600" : "text-red-600"}>{h.ok ? "✓" : "✗"}</span><span className="sr-only">{h.ok ? "Lolos:" : "Gagal:"}</span>{h.nama}</p>
+            <p className="mt-1 text-sub">{h.info}</p>
             {!h.ok && h.saran && <p className="mt-1 text-langit-dark">Saran: {h.saran}</p>}
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-sm"><Link href="/admin" className="font-bold text-langit hover:underline">Kembali ke dashboard</Link></p>
+      <p className="mt-6 text-sm"><Link href="/admin" className="font-semibold text-langit hover:underline">Kembali ke dashboard</Link></p>
     </div>
   );
 }

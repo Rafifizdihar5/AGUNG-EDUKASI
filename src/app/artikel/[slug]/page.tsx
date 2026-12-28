@@ -19,13 +19,13 @@ export default async function DetailArtikel({ params }: { params: { slug: string
   return (
     <article className="wrap max-w-3xl py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <nav aria-label="Jejak halaman" className="text-sm text-laut/60"><Link href="/artikel" className="hover:text-langit">Artikel</Link> / {a.judul}</nav>
-      <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl">{a.judul}</h1>
-      <p className="mt-3 text-sm text-laut/60">{tgl(a.tanggal)} · {SITE.nama}</p>
-      {a.gambarUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.gambarUrl} alt="" className="mt-8 w-full rounded-3xl" />}
+      <nav aria-label="Jejak halaman" className="text-sm text-mute"><Link href="/artikel" className="hover:text-langit">Artikel</Link> / {a.judul}</nav>
+      <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">{a.judul}</h1>
+      <p className="mt-3 text-sm text-mute">{tgl(a.tanggal)} · {SITE.nama}</p>
+      {a.gambarUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.gambarUrl} alt="" className="mt-8 w-full rounded-2xl" />}
       <div className="mt-8"><IsiArtikel teks={a.isi} /></div>
-      <div className="mt-12 rounded-3xl bg-langit p-8 text-center text-white">
-        <p className="font-display text-2xl font-black">Tertarik mengajak siswa belajar di luar kelas?</p>
+      <div className="mt-12 rounded-2xl bg-langit p-8 text-center text-white">
+        <p className="font-display text-2xl font-semibold">Tertarik mengajak siswa belajar di luar kelas?</p>
         <Link href="/program" className="btn mt-4 bg-white text-langit-dark hover:bg-embun">Lihat program</Link>
       </div>
     </article>

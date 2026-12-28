@@ -13,7 +13,7 @@ export default function Footer() {
           </p>
         </div>
         <div>
-          <p className="font-bold">Jelajahi</p>
+          <p className="font-semibold">Jelajahi</p>
           <ul className="mt-3 space-y-2 text-sm text-white/75">
             <li><Link href="/program" className="hover:text-white">Katalog program</Link></li>
             <li><Link href="/booking" className="hover:text-white">Ajukan booking</Link></li>
@@ -25,7 +25,7 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <p className="font-bold">Hubungi kami</p>
+          <p className="font-semibold">Hubungi kami</p>
           <ul className="mt-3 space-y-2 text-sm text-white/75">
             <li><a href={waLink("Halo Agung Edukasi, saya ingin bertanya tentang program.")} className="hover:text-white">WhatsApp Admin 1: {ADMIN[0].tampil}</a></li>
             <li><a href={`mailto:${SITE.email}`} className="hover:text-white">{SITE.email}</a></li>

@@ -1,14 +1,10 @@
 import Link from "next/link";
 import ProgramCard from "@/components/ProgramCard";
-import HeroTickets from "@/components/HeroTickets";
+import HeroTiket from "@/components/HeroTiket";
 import Testimoni from "@/components/Testimoni";
-import LogoMarquee from "@/components/LogoMarquee";
+import LogoMitra from "@/components/LogoMitra";
 import Alur from "@/components/Alur";
 import Faq from "@/components/Faq";
-import Reveal from "@/components/Reveal";
-import CountUp from "@/components/CountUp";
-import Magnetic from "@/components/Magnetic";
-import Icon from "@/components/Icon";
 import { KATEGORI_LIST } from "@/lib/programs";
 import { getPrograms } from "@/lib/data";
 import { getKuotaUmum, getMitra, getTestimoni } from "@/lib/konten";
@@ -16,13 +12,13 @@ import { SITE, waLink } from "@/lib/site";
 
 export const revalidate = 60;
 
-const UNGGULAN = [
-  { judul: "Fasilitator ramah anak", isi: "Pendamping terbiasa mengajak peserta dari PAUD sampai mahasiswa belajar dengan cara yang menyenangkan.", ikon: "smile" },
-  { judul: "Safety first", isi: "Perlengkapan P3K tersedia dan setiap lokasi dipilih karena aman untuk rombongan.", ikon: "shield" },
-  { judul: "Bonus dokumentasi", isi: "Foto dan video kegiatan diberikan untuk kenang-kenangan sekolah atau komunitas.", ikon: "camera" },
+const KEUNGGULAN = [
+  ["Fasilitator ramah anak", "Pendamping mengajak peserta dari PAUD sampai mahasiswa belajar dengan cara yang menyenangkan."],
+  ["Safety first", "Perlengkapan P3K tersedia dan setiap lokasi dipilih karena aman untuk rombongan."],
+  ["Dokumentasi foto dan video", "Diberikan sebagai bonus untuk kenang-kenangan sekolah atau komunitas."],
 ];
 const SOROTAN = ["kedok-ombo", "edutrain-mcc", "teknologi-robotic", "explore-singhasari", "rri", "teknologi-coding-ai"];
-const angka = (s: string) => parseInt(s, 10) || 0;
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 export default async function Beranda() {
   const [programs, mitra, testi, kuota] = await Promise.all([getPrograms(), getMitra(), getTestimoni(), getKuotaUmum()]);
@@ -30,90 +26,72 @@ export default async function Beranda() {
   const jumlah = Object.fromEntries(KATEGORI_LIST.map((k) => [k, programs.filter((x) => x.kategori === k).length]));
   return (
     <>
-      <section className="relative overflow-hidden bg-gradient-to-b from-embun to-white">
-        <div className="wrap grid items-center gap-12 py-16 md:grid-cols-2 md:py-24">
+      <section className="border-b border-laut/10 bg-awan">
+        <div className="wrap grid items-center gap-10 py-14 md:grid-cols-[1.1fr_1fr] md:gap-14 md:py-20">
           <div>
-            <h1 className="text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl">
-              <span className="rise block">Belajar di luar kelas,</span>
-              <span className="rise block" style={{ "--d": "90ms" } as React.CSSProperties}>pulang membawa</span>
-              <span className="rise block text-langit" style={{ "--d": "180ms" } as React.CSSProperties}>cerita.</span>
-            </h1>
-            <p className="rise mt-5 max-w-xl text-lg leading-relaxed text-laut/80" style={{ "--d": "300ms" } as React.CSSProperties}>
-              Outing class dan edukasi luar kelas di Malang Raya untuk sekolah, komunitas, dan perusahaan. Pilih dari {SITE.stat.program} program, kami yang menemani di lapangan.
+            <h1 className="rise font-display text-4xl font-semibold leading-[1.15] sm:text-5xl">Outing class di Malang Raya untuk sekolah, komunitas, dan perusahaan</h1>
+            <p className="rise mt-5 max-w-xl text-lg leading-relaxed text-sub" style={delay(80)}>
+              {SITE.stat.program} program belajar langsung di peternakan, stasiun kereta, museum, studio radio, dan pusat teknologi, didampingi fasilitator ramah anak.
             </p>
-            <div className="rise mt-8 flex flex-wrap gap-3" style={{ "--d": "420ms" } as React.CSSProperties}>
-              <Magnetic><Link href="/booking" className="btn-primary">Ajukan booking</Link></Magnetic>
-              <Magnetic><Link href="/program" className="btn-ghost">Lihat {SITE.stat.program} program</Link></Magnetic>
+            <div className="rise mt-8 flex flex-wrap gap-3" style={delay(160)}>
+              <Link href="/booking" className="btn-primary">Ajukan booking</Link>
+              <Link href="/program" className="btn-ghost">Lihat {SITE.stat.program} program</Link>
             </div>
-            <p className="rise mt-5 text-sm text-laut/70" style={{ "--d": "520ms" } as React.CSSProperties}>Pembayaran dikoordinasikan lewat WhatsApp setelah jadwal disetujui.</p>
           </div>
-          <HeroTickets jumlah={jumlah} />
+          <HeroTiket jumlah={jumlah} />
         </div>
       </section>
 
-      <section className="wrap py-16">
-        <Reveal><h2 className="h2 max-w-3xl">Kenapa sekolah, komunitas, dan organisasi memilih Agung Edukasi</h2></Reveal>
-        <div className="mt-8 grid gap-5 lg:grid-cols-3">
-          <Reveal className="lg:col-span-2">
-            <div className="h-full rounded-3xl bg-laut p-7 text-white sm:p-9">
-              <h3 className="text-2xl font-black leading-snug sm:text-3xl">Outing class yang beragam, dengan ilmu yang relevan dan bisa langsung dipakai</h3>
-              <p className="mt-4 max-w-2xl leading-relaxed text-white/80">
-                {SITE.stat.program} program lintas bidang, dari peternakan dan kereta api sampai robotik, coding, AI, serta kunjungan instansi dan sejarah. Setiap kegiatan dirancang supaya peserta pulang dengan pengetahuan yang aplikatif untuk zaman sekarang.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {KATEGORI_LIST.map((k) => <Link key={k} href={`/program?kategori=${encodeURIComponent(k)}`} className="min-h-[40px] rounded-full bg-white/10 px-4 py-2 text-sm font-bold transition hover:bg-white hover:text-langit-dark">{k}</Link>)}
-              </div>
-            </div>
-          </Reveal>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-            <Reveal delay={100}><div className="h-full rounded-3xl bg-langit p-6 text-white"><p className="font-display text-5xl font-black"><CountUp to={angka(SITE.stat.lembaga)} suffix="+" /></p><p className="mt-1 text-sm text-white/85">lembaga sudah mempercayakan outing class kepada kami</p></div></Reveal>
-            <Reveal delay={200}><div className="h-full rounded-3xl bg-embun p-6"><p className="font-display text-5xl font-black text-langit-dark"><CountUp to={angka(SITE.stat.event)} suffix="+" /></p><p className="mt-1 text-sm text-laut/75">event telah kami selenggarakan</p></div></Reveal>
+      <section className="wrap py-16 md:py-20">
+        <div className="grid gap-10 md:grid-cols-[1fr_1.3fr] md:gap-16">
+          <div>
+            <h2 className="h2">Belajar yang relevan dan bisa langsung dipakai</h2>
+            <p className="mt-4 leading-relaxed text-sub">
+              Program lintas bidang, dari peternakan dan kereta api sampai robotik, coding, AI, serta kunjungan instansi dan sejarah. Setiap kegiatan dirancang supaya peserta pulang dengan pengetahuan yang aplikatif untuk zaman sekarang.
+            </p>
+            <dl className="mt-8 flex gap-8">
+              {[[SITE.stat.lembaga, "lembaga klien"], [SITE.stat.event, "event diselenggarakan"], [SITE.stat.program, "program"]].map(([n, l]) => (
+                <div key={l}><dt className="sr-only">{l}</dt><dd className="font-display text-3xl font-semibold">{n}</dd><p className="mt-1 text-sm text-mute" aria-hidden>{l}</p></div>
+              ))}
+            </dl>
           </div>
-        </div>
-        <div className="mt-5 grid gap-5 md:grid-cols-3">
-          {UNGGULAN.map((u, i) => (
-            <Reveal key={u.judul} delay={i * 100}>
-              <div className="group h-full rounded-3xl bg-awan p-6 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl hover:shadow-langit/10">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-embun text-langit transition group-hover:bg-langit group-hover:text-white"><Icon name={u.ikon} /></span>
-                <h3 className="mt-4 text-lg font-black">{u.judul}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-laut/75">{u.isi}</p>
-              </div>
-            </Reveal>
-          ))}
+          <ul className="divide-y divide-laut/10 border-y border-laut/10">
+            {KEUNGGULAN.map(([j, i]) => (
+              <li key={j} className="py-5"><h3 className="font-display text-lg font-semibold">{j}</h3><p className="mt-1 text-sub">{i}</p></li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="wrap py-8">
+      <section className="wrap pb-16 md:pb-20">
         <div className="flex items-end justify-between gap-4">
-          <Reveal><h2 className="h2">Program yang sering dipilih</h2></Reveal>
-          <Link href="/program" className="hidden min-h-[44px] items-center text-sm font-bold text-langit hover:underline sm:flex">Semua program</Link>
+          <h2 className="h2">Program yang sering dipilih</h2>
+          <Link href="/program" className="hidden min-h-[44px] items-center text-sm font-medium text-langit-dark hover:underline sm:flex">Lihat semua</Link>
         </div>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {sorotan.map((x, i) => <Reveal key={x.slug} delay={(i % 3) * 90}><ProgramCard program={x} /></Reveal>)}
-        </div>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{sorotan.map((x) => <ProgramCard key={x.slug} program={x} />)}</div>
       </section>
 
       <Alur />
 
-      <section className="py-16">
-        <div className="wrap"><Reveal><h2 className="h2">Lembaga yang sudah bersama kami</h2></Reveal></div>
-        <div className="mt-8"><LogoMarquee mitra={mitra} /></div>
+      <section className="wrap py-16 md:py-20">
+        <h2 className="h2">Lembaga yang sudah bersama kami</h2>
+        <div className="mt-8"><LogoMitra mitra={mitra} ringkas /></div>
       </section>
 
       <Testimoni TULISAN={testi.tulisan} VIDEO={testi.video} />
       <Faq maks={kuota.maks} min={kuota.min} />
 
-      <section className="wrap pb-8">
-        <Reveal>
-          <div className="rounded-3xl bg-langit p-8 text-center text-white sm:p-12">
-            <h2 className="h2">Siap merencanakan kegiatan?</h2>
-            <p className="mx-auto mt-3 max-w-xl text-white/85">Susun rencana kunjungan, ajukan booking, lalu admin menghubungi lewat WhatsApp.</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Magnetic><Link href="/booking" className="btn bg-white text-langit-dark hover:bg-embun">Ajukan booking</Link></Magnetic>
-              <Magnetic><a href={waLink("Halo Agung Edukasi, saya ingin konsultasi program.")} className="btn border-2 border-white/60 text-white hover:bg-white/10">Konsultasi via WhatsApp</a></Magnetic>
-            </div>
+      <section className="wrap pb-16">
+        <div className="flex flex-col gap-6 rounded-2xl border border-laut/10 bg-awan p-8 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">Siap merencanakan kegiatan?</h2>
+            <p className="mt-2 text-sub">Susun rencana kunjungan, ajukan booking, lalu admin menghubungi lewat WhatsApp.</p>
           </div>
-        </Reveal>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link href="/booking" className="btn-primary">Ajukan booking</Link>
+            <a href={waLink("Halo Agung Edukasi, saya ingin konsultasi program.")} className="btn-ghost">Konsultasi via WhatsApp</a>
+          </div>
+        </div>
       </section>
     </>
   );

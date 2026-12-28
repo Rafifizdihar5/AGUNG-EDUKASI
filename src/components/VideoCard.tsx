@@ -10,7 +10,7 @@ export default function VideoCard({ v }: { v: VideoTesti }) {
   const poster = v.tipe === "drive" ? `url(${driveThumb(v.id, 800)}), ` : "";
   return (
     <figure>
-      <div className="relative aspect-video overflow-hidden rounded-3xl bg-laut">
+      <div className="relative aspect-video overflow-hidden rounded-2xl bg-laut">
         {main ? (
           v.tipe === "mp4"
             ? <video src={src} controls autoPlay playsInline className="h-full w-full" />
@@ -18,15 +18,15 @@ export default function VideoCard({ v }: { v: VideoTesti }) {
         ) : (
           <button onClick={() => setMain(true)} aria-label={`Putar video: ${v.judul}`}
             className="group absolute inset-0 grid place-items-center"
-            style={{ backgroundImage: `${poster}linear-gradient(135deg,#1E6BFF,#0B2A55)`, backgroundSize: "cover", backgroundPosition: "center" }}>
-            <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-2xl text-langit shadow-lg transition-transform group-hover:scale-110">▶</span>
+            style={{ backgroundImage: `${poster}linear-gradient(#0B2A55,#0B2A55)`, backgroundSize: "cover", backgroundPosition: "center" }}>
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-2xl text-langit transition-colors group-hover:bg-embun">▶</span>
           </button>
         )}
-        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold ${v.jenis === "testimoni" ? "bg-white text-langit-dark" : "bg-laut/80 text-white"}`}>
+        <span className={`absolute left-3 top-3 rounded-md px-2 py-1 text-xs font-semibold ${v.jenis === "testimoni" ? "bg-white text-langit-dark" : "bg-laut/80 text-white"}`}>
           {v.jenis === "testimoni" ? "Testimoni" : "Recap"}
         </span>
       </div>
-      <figcaption className="mt-3 text-sm"><span className="font-bold">{v.judul}</span><span className="block text-laut/60">{v.lembaga}</span></figcaption>
+      <figcaption className="mt-3 text-sm"><span className="font-semibold">{v.judul}</span><span className="block text-mute">{v.lembaga}</span></figcaption>
     </figure>
   );
 }

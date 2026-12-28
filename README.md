@@ -128,3 +128,9 @@ Diatur di `src/lib/site.ts` (`ADMIN`): Admin 1 Huda, Admin 2 Lina, Admin 3 Rafif
 # Pembaruan dashboard: ringkasan grafis dan rekap ke Google Sheets
 - `/admin` kini menampilkan grafik lingkaran (status pengajuan, status pembayaran, jenjang pemesan), grafik peserta per bulan, program terlaris, dan keterisian kuota 14 hari ke depan. Tersedia filter periode: Semua waktu, Tahun ini, Bulan ini (menurut tanggal kegiatan). Booking Deal berstatus Dibatalkan tidak dihitung sebagai peserta.
 - Unduhan Excel diganti tautan ke Google Sheets yang terhubung otomatis. CSV tetap tersedia. Alamat sheet ada di `src/lib/site.ts` (`rekapSheetUrl`), bisa diganti lewat variabel `NEXT_PUBLIC_REKAP_SHEET_URL`.
+
+# Perapian tampilan (unslop + frontend-design)
+- Teks: peran warna tetap `text-sub` (sekunder) dan `text-mute` (redup), keduanya lulus kontras AA. Bobot huruf maksimal 600.
+- Kartu program tanpa foto tidak lagi memakai kotak gradien. Foto muncul otomatis bila ada (`FOTO_ADA` di `src/lib/programs.ts` atau unggah dari dashboard).
+- Gerak hanya dipakai bila bermakna: masuknya hero, pembuka jendela, dan hitung mundur. Efek tilt, magnet, parallax, count-up, marquee, dan scroll-reveal dihapus.
+- Bagian testimoni tidak ditampilkan bila belum ada isinya.

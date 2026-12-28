@@ -32,15 +32,15 @@ export default async function Ringkasan({ searchParams }: { searchParams: { peri
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-black">Ringkasan</h1>
-        <nav aria-label="Periode" className="flex gap-1.5 rounded-full bg-white p-1">
-          {PERIODE.map(([k, l]) => <Link key={k} href={`/admin?periode=${k}`} aria-current={k === periode ? "page" : undefined} className={`min-h-[40px] rounded-full px-4 py-2 text-sm font-bold transition ${k === periode ? "bg-langit text-white" : "text-laut/70 hover:text-langit"}`}>{l}</Link>)}
+        <h1 className="text-2xl font-semibold">Ringkasan</h1>
+        <nav aria-label="Periode" className="flex gap-1.5 rounded-xl bg-white p-1">
+          {PERIODE.map(([k, l]) => <Link key={k} href={`/admin?periode=${k}`} aria-current={k === periode ? "page" : undefined} className={`min-h-[40px] rounded-lg px-4 py-2 text-sm font-semibold transition ${k === periode ? "bg-langit text-white" : "text-sub hover:text-langit"}`}>{l}</Link>)}
         </nav>
       </div>
-      <p className="mt-1 text-sm text-laut/60">Periode mengikuti tanggal kegiatan. Booking Deal berstatus Dibatalkan tidak dihitung sebagai peserta.</p>
+      <p className="mt-1 text-sm text-mute">Periode mengikuti tanggal kegiatan. Booking Deal berstatus Dibatalkan tidak dihitung sebagai peserta.</p>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {kartu.map(([n, l, h, w]) => <Link key={l} href={h} className="rounded-3xl bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg"><p className={`font-display text-4xl font-black ${w}`}>{n}</p><p className="mt-1 text-sm text-laut/70">{l}</p></Link>)}
+        {kartu.map(([n, l, h, w]) => <Link key={l} href={h} className="rounded-2xl bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg"><p className={`font-display text-4xl font-semibold ${w}`}>{n}</p><p className="mt-1 text-sm text-sub">{l}</p></Link>)}
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
@@ -55,9 +55,9 @@ export default async function Ringkasan({ searchParams }: { searchParams: { peri
       </div>
       <div className="mt-4"><StripKuota data={hariKuota} /></div>
 
-      <section className="mt-4 rounded-3xl bg-white p-6" aria-labelledby="h-ekspor">
-        <h2 id="h-ekspor" className="font-display text-lg font-black">Rekap booking</h2>
-        <p className="mt-1 text-sm text-laut/65">Spreadsheet terhubung langsung ke website dan diperbarui otomatis tiap 1 menit, lengkap dengan kolom TEAM 1 sampai 3. Tidak perlu unduh atau unggah ulang.</p>
+      <section className="mt-4 rounded-2xl bg-white p-6" aria-labelledby="h-ekspor">
+        <h2 id="h-ekspor" className="font-display text-lg font-semibold">Rekap booking</h2>
+        <p className="mt-1 text-sm text-mute">Spreadsheet terhubung langsung ke website dan diperbarui otomatis tiap 1 menit, lengkap dengan kolom TEAM 1 sampai 3. Tidak perlu unduh atau unggah ulang.</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <a href={SITE.rekapSheetUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">Buka Google Sheets</a>
           <a href="/admin/ekspor?format=csv" className="btn-ghost">Unduh CSV (Deal)</a>

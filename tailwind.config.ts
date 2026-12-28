@@ -5,7 +5,9 @@ const config: Config = {
     extend: {
       colors: {
         laut: "#0B2A55",
-        langit: { DEFAULT: "#1E6BFF", dark: "#1555D1" },
+        langit: { DEFAULT: "#1A5FE8", dark: "#1450C4" },
+        sub: "#3F5577",
+        mute: "#56698C",
         awan: "#F4F8FF",
         embun: "#DCEBFF",
         telaga: "#22B8E8",

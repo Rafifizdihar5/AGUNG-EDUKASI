@@ -7,8 +7,8 @@ export default function Booking({ searchParams }: { searchParams: { program?: st
   const awal = (searchParams.program ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   return (
     <div className="wrap py-12">
-      <h1 className="text-3xl font-black tracking-tight sm:text-5xl">Ajukan booking</h1>
-      <p className="mt-3 max-w-2xl text-laut/75">Tiga langkah singkat. Pengajuan masuk ke antrean admin dan baru final setelah disetujui lewat WhatsApp.</p>
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">Ajukan booking</h1>
+      <p className="mt-3 max-w-2xl text-sub">Tiga langkah singkat. Pengajuan masuk ke antrean admin dan baru final setelah disetujui lewat WhatsApp.</p>
       <div className="mt-8"><FormBooking awal={awal} /></div>
     </div>
   );

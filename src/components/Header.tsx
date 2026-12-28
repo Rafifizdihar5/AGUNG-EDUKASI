@@ -16,7 +16,7 @@ const NAV = [
 
 export function Logo() {
   return (
-    <span className="flex items-center gap-2.5 font-display font-black text-laut">
+    <span className="flex items-center gap-2.5 font-display font-semibold text-laut">
       <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-langit text-sm text-white">AE</span>
       <span className="text-lg leading-none">Agung Edukasi</span>
     </span>
@@ -48,17 +48,17 @@ export default function Header() {
   const rencana = (
     <button onClick={() => setDrawer(true)} aria-label={`Rencana kunjungan, ${plan.length} program`} className="icon-btn relative border border-laut/15 text-laut hover:border-langit hover:text-langit">
       <Icon name="bookmark" className="h-5 w-5" />
-      {plan.length > 0 && <span key={plan.length} className="absolute -right-1 -top-1 grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-langit px-1 text-xs font-black text-white" style={{ animation: "pop .35s var(--ease-out)" }}>{plan.length}</span>}
+      {plan.length > 0 && <span key={plan.length} className="absolute -right-1 -top-1 grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-langit px-1 text-xs font-semibold text-white" style={{ animation: "pop .35s var(--ease-out)" }}>{plan.length}</span>}
     </button>
   );
 
   return (
-    <header ref={ref} className="sticky top-0 z-40 border-b border-transparent bg-white/90 backdrop-blur transition-[transform,box-shadow,border-color] duration-300 data-[scrolled='1']:border-laut/10 data-[scrolled='1']:shadow-sm">
+    <header ref={ref} className="sticky top-0 z-40 border-b border-transparent bg-white transition-[transform,box-shadow,border-color] duration-300 data-[scrolled='1']:border-laut/10 data-[scrolled='1']:shadow-sm">
       <div className="wrap flex h-16 items-center justify-between">
         <Link href="/" aria-label="Agung Edukasi, ke beranda"><Logo /></Link>
         <nav aria-label="Menu utama" className="hidden items-center gap-7 md:flex">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={aktif(n.href) ? "page" : undefined} className="group relative py-2 text-sm font-bold text-laut/80 hover:text-langit">
+            <Link key={n.href} href={n.href} aria-current={aktif(n.href) ? "page" : undefined} className="group relative py-2 text-sm font-semibold text-sub hover:text-langit">
               {n.label}
               <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-0.5 origin-left rounded bg-langit transition-transform duration-300 ${aktif(n.href) ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
             </Link>
@@ -77,7 +77,7 @@ export default function Header() {
         <nav id="menu-mobile" aria-label="Menu utama" className="fade-in border-t border-laut/10 bg-white md:hidden">
           <div className="wrap flex flex-col gap-1 py-3">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} aria-current={aktif(n.href) ? "page" : undefined} className={`flex min-h-[44px] items-center rounded-xl px-3 font-bold ${aktif(n.href) ? "bg-embun text-langit-dark" : "hover:bg-awan"}`}>{n.label}</Link>
+              <Link key={n.href} href={n.href} aria-current={aktif(n.href) ? "page" : undefined} className={`flex min-h-[44px] items-center rounded-xl px-3 font-semibold ${aktif(n.href) ? "bg-embun text-langit-dark" : "hover:bg-awan"}`}>{n.label}</Link>
             ))}
             <Link href="/booking" className="btn-primary mt-2">Ajukan Booking</Link>
           </div>
