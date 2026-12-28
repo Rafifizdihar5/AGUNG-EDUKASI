@@ -21,10 +21,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Link href="/admin/pengaturan" className="hover:text-langit">Batas peserta</Link>
               <Link href="/admin/program" className="hover:text-langit">Program</Link>
               <Link href="/admin/konten" className="hover:text-langit">Konten</Link>
-              <Link href="/admin/diagnosa" className="text-mute hover:text-langit">Diagnosa</Link>
-              <Link href="/" className="text-mute hover:text-langit">Lihat website</Link>
+              <Link href="/admin/diagnosa" className="text-laut/60 hover:text-langit">Diagnosa</Link>
+              <Link href="/" className="text-laut/60 hover:text-langit">Lihat website</Link>
             </nav>
-            <form action={logout}><button className="text-sub hover:text-langit">Keluar ({user.email})</button></form>
+            <form action={logout}><button className="text-laut/70 hover:text-langit">Keluar ({user.email})</button></form>
           </div>
         </div>
       )}

@@ -9,8 +9,8 @@ const PESAN: Record<string, string> = {
 export default function Login({ searchParams }: { searchParams: { error?: string } }) {
   const err = searchParams.error ? PESAN[searchParams.error] ?? "Terjadi kesalahan." : null;
   return (
-    <div className="mx-auto max-w-sm rounded-2xl bg-white p-8 shadow-lg">
-      <h1 className="text-2xl font-semibold">Masuk admin</h1>
+    <div className="mx-auto max-w-sm rounded-3xl bg-white p-8 shadow-lg shadow-langit/10">
+      <h1 className="text-2xl font-extrabold">Masuk admin</h1>
       {err && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{err}</p>}
       <form action={login} className="mt-6 space-y-4">
         <label className="block text-sm font-semibold">Email

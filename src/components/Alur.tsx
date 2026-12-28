@@ -1,4 +1,5 @@
 import Reveal from "./Reveal";
+import Icon from "./Icon";
 
 const LANGKAH = [
   { ikon: "pick", judul: "Pilih program", isi: "Jelajahi katalog dan tambahkan satu atau beberapa program ke rencana kunjungan." },
@@ -9,19 +10,22 @@ const LANGKAH = [
 
 export default function Alur() {
   return (
-    <section className="border-y border-laut/10 bg-awan py-16 md:py-20">
-      <div className="wrap">
-        <h2 className="h2 max-w-2xl">Dari memilih sampai berangkat, empat langkah</h2>
-        <ol className="mt-10 grid gap-8 md:grid-cols-4 md:gap-6">
-          {LANGKAH.map((l, i) => (
-            <li key={l.judul} className="border-t border-laut/20 pt-5">
-              <p className="font-display text-sm font-semibold text-langit-dark">Langkah {i + 1}</p>
-              <h3 className="mt-2 font-display text-lg font-semibold">{l.judul}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-sub">{l.isi}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <section className="wrap py-16">
+      <Reveal><h2 className="h2 max-w-2xl">Dari memilih sampai berangkat, hanya empat langkah</h2></Reveal>
+      <ol className="relative mt-10 grid gap-6 md:grid-cols-4">
+        <span aria-hidden className="absolute left-[12%] right-[12%] top-7 hidden border-t-2 border-dashed border-langit/30 md:block" />
+        {LANGKAH.map((l, i) => (
+          <li key={l.judul}>
+            <Reveal delay={i * 120}>
+              <div className="relative">
+                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-langit text-white shadow-lg shadow-langit/30"><Icon name={l.ikon} /></span>
+                <h3 className="mt-4 text-lg font-black">{l.judul}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-laut/70">{l.isi}</p>
+              </div>
+            </Reveal>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

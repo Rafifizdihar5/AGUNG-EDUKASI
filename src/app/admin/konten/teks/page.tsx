@@ -10,10 +10,10 @@ export default async function Teks({ searchParams }: { searchParams: { ok?: stri
   return (
     <div className="max-w-2xl">
       <Link href="/admin/konten" className="text-sm font-semibold text-langit hover:underline">Kembali ke konten</Link>
-      <h1 className="mt-3 text-2xl font-semibold">Visi dan misi</h1>
+      <h1 className="mt-3 text-2xl font-black">Visi dan misi</h1>
       {searchParams.ok && <p role="status" className="mt-4 rounded-xl bg-embun p-3 text-sm font-semibold">{searchParams.ok}</p>}
       {searchParams.error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{searchParams.error}</p>}
-      <form action={simpanTeks} className="mt-6 space-y-4 rounded-2xl bg-white p-6">
+      <form action={simpanTeks} className="mt-6 space-y-4 rounded-3xl bg-white p-6">
         <label className="block text-sm font-semibold">Visi<textarea name="visi" rows={3} required defaultValue={visi} className={input} /></label>
         <label className="block text-sm font-semibold">Misi (satu poin per baris)<textarea name="misi" rows={6} required defaultValue={misi.join("\n")} className={input} /></label>
         <button className="btn-primary">Simpan</button>

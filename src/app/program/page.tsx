@@ -14,8 +14,8 @@ export default async function Program({ searchParams }: { searchParams: { katego
   const awal = KATEGORI_LIST.find((k) => k === searchParams.kategori) ?? "";
   return (
     <div className="wrap py-12">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">Katalog program edukasi</h1>
-      <p className="mt-3 max-w-2xl text-sub">Semua program terbuka untuk PAUD/KB/TK sampai mahasiswa, serta umum, komunitas, dan perusahaan. Harga per peserta.</p>
+      <h1 className="text-3xl font-black tracking-tight sm:text-5xl">Katalog program edukasi</h1>
+      <p className="mt-3 max-w-2xl text-laut/75">Semua program terbuka untuk PAUD/KB/TK sampai mahasiswa, serta umum, komunitas, dan perusahaan. Harga per peserta.</p>
       <div className="mt-8"><ProgramCatalog programs={await getPrograms()} awalKategori={awal} /></div>
     </div>
   );

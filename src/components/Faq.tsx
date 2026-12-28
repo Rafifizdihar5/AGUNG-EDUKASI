@@ -18,11 +18,11 @@ export default function Faq({ maks, min }: { maks: number; min: number }) {
       <div className="mt-8 space-y-3">
         {FAQ.map(([q, a], i) => (
           <Reveal key={q} delay={i * 60}>
-            <details className="faq group rounded-xl border border-laut/10 bg-white transition-colors open:border-langit/40">
-              <summary className="flex min-h-[56px] items-center justify-between gap-4 rounded-xl px-5 py-4 font-semibold hover:text-langit">
+            <details className="faq group rounded-2xl border border-laut/10 bg-white transition-shadow open:shadow-lg open:shadow-langit/10">
+              <summary className="flex min-h-[56px] items-center justify-between gap-4 rounded-2xl px-5 py-4 font-bold hover:text-langit">
                 {q}<Icon name="chevron" className="faq-chev h-5 w-5 shrink-0 text-langit transition-transform duration-300" />
               </summary>
-              <p className="faq-body px-5 pb-5 leading-relaxed text-sub">{a}</p>
+              <p className="faq-body px-5 pb-5 leading-relaxed text-laut/75">{a}</p>
             </details>
           </Reveal>
         ))}

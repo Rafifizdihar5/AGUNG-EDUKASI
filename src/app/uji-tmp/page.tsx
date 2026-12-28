@@ -17,7 +17,7 @@ const kuota = Array.from({ length: 14 }, (_, i) => ({ tanggal: `2026-12-${String
 export default function Uji() {
   return (
     <div className="wrap bg-awan py-8">
-      <h1 className="text-2xl font-semibold">Ringkasan</h1>
+      <h1 className="text-2xl font-black">Ringkasan</h1>
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Donut judul="Status pengajuan" data={s.status} pusat={String(s.total)} keterangan="pengajuan" />
         <Donut judul="Status pembayaran" data={s.bayar} pusat={String(s.deal)} keterangan="booking Deal" />

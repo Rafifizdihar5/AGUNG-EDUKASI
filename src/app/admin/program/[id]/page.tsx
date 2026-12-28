@@ -17,9 +17,9 @@ export default async function FormProgram({ params, searchParams }: { params: { 
   return (
     <div className="max-w-2xl">
       <Link href="/admin/program" className="text-sm font-semibold text-langit hover:underline">Kembali ke daftar</Link>
-      <h1 className="mt-3 text-2xl font-semibold">{baru ? "Tambah program" : `Ubah ${p.nama}`}</h1>
+      <h1 className="mt-3 text-2xl font-extrabold">{baru ? "Tambah program" : `Ubah ${p.nama}`}</h1>
       {searchParams.error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{searchParams.error}</p>}
-      <form action={simpanProgram} className="mt-6 space-y-4 rounded-2xl bg-white p-6">
+      <form action={simpanProgram} className="mt-6 space-y-4 rounded-3xl bg-white p-6">
         <input type="hidden" name="id" value={baru ? "" : p.id} />
         <label className="block text-sm font-semibold">Nama program<input name="nama" required defaultValue={p.nama} className={input} /></label>
         <label className="block text-sm font-semibold">Slug (alamat URL, tidak boleh berubah-ubah demi SEO)<input name="slug" required defaultValue={p.slug} placeholder="kedok-ombo" className={input} /></label>
@@ -40,7 +40,7 @@ export default async function FormProgram({ params, searchParams }: { params: { 
           <label className="block text-sm font-semibold">Foto program (JPG, PNG, atau WebP, maks. 3 MB)
             <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" className={input} />
           </label>
-          {p.foto_url && <p className="mt-2 text-xs text-mute">Foto saat ini: <a href={p.foto_url} target="_blank" rel="noopener noreferrer" className="text-langit underline">lihat</a>. Unggah baru untuk menggantinya.</p>}
+          {p.foto_url && <p className="mt-2 text-xs text-laut/60">Foto saat ini: <a href={p.foto_url} target="_blank" rel="noopener noreferrer" className="text-langit underline">lihat</a>. Unggah baru untuk menggantinya.</p>}
         </div>
         <label className="flex items-center gap-2 text-sm font-semibold"><input name="published" type="checkbox" defaultChecked={p.published} className="h-4 w-4" />Tampilkan di website</label>
         <button className="btn-primary">Simpan</button>

@@ -10,11 +10,11 @@ export interface Program {
   id?: string; fotoUrl?: string; published?: boolean; urutan?: number;
 }
 
-export const KATEGORI_META: Record<Kategori, { grad: string; pendek: string; titik: string }> = {
-  "Peternakan, Pertanian & Pangan": { grad: "linear-gradient(135deg,#7CC4FF,#1E6BFF)", pendek: "Peternakan", titik: "#3D9A6D" },
-  "Transportasi Kereta Api": { grad: "linear-gradient(135deg,#1E6BFF,#0B2A55)", pendek: "Kereta Api", titik: "#1A5FE8" },
-  "Teknologi Digital – MCC": { grad: "linear-gradient(135deg,#22B8E8,#1555D1)", pendek: "Teknologi", titik: "#1A9DBF" },
-  "Kunjungan Kantor & Sejarah": { grad: "linear-gradient(135deg,#8FB3FF,#2547B8)", pendek: "Sejarah", titik: "#B9842E" },
+export const KATEGORI_META: Record<Kategori, { grad: string; pendek: string }> = {
+  "Peternakan, Pertanian & Pangan": { grad: "linear-gradient(135deg,#7CC4FF,#1E6BFF)", pendek: "Peternakan" },
+  "Transportasi Kereta Api": { grad: "linear-gradient(135deg,#1E6BFF,#0B2A55)", pendek: "Kereta Api" },
+  "Teknologi Digital – MCC": { grad: "linear-gradient(135deg,#22B8E8,#1555D1)", pendek: "Teknologi" },
+  "Kunjungan Kantor & Sejarah": { grad: "linear-gradient(135deg,#8FB3FF,#2547B8)", pendek: "Sejarah" },
 };
 export const KATEGORI_LIST = Object.keys(KATEGORI_META) as Kategori[];
 
@@ -58,7 +58,5 @@ export const PROGRAMS: Program[] = [
   p("kantor-pos", "Kantor Pos", S, 35000, "Kota Malang", "Kunjungan Instansi", "Mengenal layanan dan sejarah pos di kantor pos."),
   p("damkar-museum-feeding-rusa", "Damkar + Museum & Feeding Rusa", S, 35000, "Malang Raya", "Kunjungan Instansi", "Mengenal tugas pemadam kebakaran, mengunjungi museum, dan memberi makan rusa."),
 ];
-
-export const fotoProgram = (x: Program): string | null => x.fotoUrl ?? (FOTO_ADA.has(x.slug) ? `/program/${x.slug}.jpg` : null);
 
 export const getProgram = (slug: string) => PROGRAMS.find((x) => x.slug === slug);

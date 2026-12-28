@@ -65,20 +65,20 @@ export default function Kalender({ pax, value, onChange, versi = 0, kuota, onDat
   }
 
   return (
-    <div className="rounded-2xl border border-laut/10 bg-white p-4 sm:p-5">
+    <div className="rounded-3xl border border-laut/10 bg-white p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <button type="button" onClick={() => geser(-1)} disabled={bulan <= bulanIni} aria-label="Bulan sebelumnya" className="icon-btn border border-laut/15 hover:border-langit hover:text-langit disabled:opacity-30"><Icon name="chevron" className="h-5 w-5 rotate-90" /></button>
-        <p className="font-display text-lg font-semibold" aria-live="polite">{NAMA_BULAN[m - 1]} {y}</p>
+        <p className="font-display text-lg font-black" aria-live="polite">{NAMA_BULAN[m - 1]} {y}</p>
         <button type="button" onClick={() => geser(1)} disabled={bulan >= maxBulan} aria-label="Bulan berikutnya" className="icon-btn border border-laut/15 hover:border-langit hover:text-langit disabled:opacity-30"><Icon name="chevron" className="h-5 w-5 -rotate-90" /></button>
       </div>
 
       {gagal ? (
-        <div role="alert" className="mt-4 rounded-xl bg-red-50 p-5 text-center text-sm text-red-700">
-          Kalender gagal dimuat. <button type="button" onClick={() => setUlang(ulang + 1)} className="font-semibold underline">Coba lagi</button> atau pilih tanggal lewat WhatsApp.
+        <div role="alert" className="mt-4 rounded-2xl bg-red-50 p-5 text-center text-sm text-red-700">
+          Kalender gagal dimuat. <button type="button" onClick={() => setUlang(ulang + 1)} className="font-bold underline">Coba lagi</button> atau pilih tanggal lewat WhatsApp.
         </div>
       ) : (
         <div className="mt-4" role="group" aria-label={`Pilih tanggal, ${NAMA_BULAN[m - 1]} ${y}`} aria-busy={!hari}>
-          <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-mute">{HARI.map((h) => <span key={h} className="py-1">{h}</span>)}</div>
+          <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-laut/55">{HARI.map((h) => <span key={h} className="py-1">{h}</span>)}</div>
           <div className="mt-1 grid grid-cols-7 gap-1">
             {Array.from({ length: offset }, (_, i) => <span key={`k${i}`} />)}
             {tanggalBulan.map((d) => {
@@ -88,24 +88,24 @@ export default function Kalender({ pax, value, onChange, versi = 0, kuota, onDat
                   aria-disabled={k.off} aria-pressed={pilih}
                   aria-label={`${tanggalPanjang(d)}${k.label ? `, ${k.label}` : ""}${k.off ? ", tidak tersedia" : ""}`}
                   onClick={() => { if (!k.off) onChange(d); }} onKeyDown={(e) => tombol(e, d)}
-                  className={`flex min-h-[48px] flex-col items-center justify-center rounded-xl text-sm font-semibold transition duration-150 ${
-                    pilih ? "bg-langit text-white shadow-md"
+                  className={`flex min-h-[48px] flex-col items-center justify-center rounded-xl text-sm font-bold transition duration-150 ${
+                    pilih ? "bg-langit text-white shadow-md shadow-langit/30"
                     : k.off ? `cursor-not-allowed ${hari ? "text-laut/30" : "animate-pulse bg-awan text-transparent"} ${k.label ? "bg-awan" : ""}`
                     : "bg-embun/60 text-laut hover:bg-langit hover:text-white active:scale-95"}`}>
                   {Number(d.slice(8))}
-                  {k.label && <span className={`text-[10px] font-semibold leading-none ${pilih ? "text-white/80" : "text-mute"}`}>{k.label}</span>}
+                  {k.label && <span className={`text-[10px] font-semibold leading-none ${pilih ? "text-white/80" : "text-laut/45"}`}>{k.label}</span>}
                 </button>
               );
             })}
           </div>
         </div>
       )}
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-mute">
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-laut/60">
         <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-embun" />Tersedia</span>
         <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-langit" />Dipilih</span>
         <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-awan ring-1 ring-laut/15" />Penuh, tutup, sisa kuota kurang, atau di bawah minimal</span>
       </div>
-      {demo && <p className="mt-3 text-xs text-mute">Mode demo: ketersediaan belum terhubung ke database.</p>}
+      {demo && <p className="mt-3 text-xs text-laut/55">Mode demo: ketersediaan belum terhubung ke database.</p>}
     </div>
   );
 }
