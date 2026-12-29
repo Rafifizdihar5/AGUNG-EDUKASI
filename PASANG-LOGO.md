@@ -8,7 +8,7 @@
 | `src/app/apple-icon.png` | `src/app/apple-icon.png` |
 | `src/app/favicon.ico` | `src/app/favicon.ico` |
 
-Tiga file di `src/app/` otomatis dikenali Next.js sebagai ikon tab browser dan ikon layar utama iPhone. Tidak perlu mengubah kode lain.
+Tiga file di `src/app/Logo` otomatis dikenali Next.js sebagai ikon tab browser dan ikon layar utama iPhone. Tidak perlu mengubah kode lain.
 
 ## 2. Ganti fungsi Logo
 Buka `src/components/Header.tsx`. Cari fungsi `export function Logo()` dan ganti seluruhnya dengan:
