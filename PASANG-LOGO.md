@@ -4,9 +4,9 @@
 | File di paket ini | Salin ke |
 |---|---|
 | `public/logo.webp` | `public/logo.webp` |
-| `src/app/icon.png` | `src/app/icon.png` |
-| `src/app/apple-icon.png` | `src/app/apple-icon.png` |
-| `src/app/favicon.ico` | `src/app/favicon.ico` |
+| `src/app/Logo/icon.png` | `src/app/Logo/icon.png` |
+| `src/app/Logo/apple-icon.png` | `src/app/Logo/apple-icon.png` |
+| `src/app/Logo/favicon.ico` | `src/app/favicon.ico` |
 
 Tiga file di `src/app/Logo` otomatis dikenali Next.js sebagai ikon tab browser dan ikon layar utama iPhone. Tidak perlu mengubah kode lain.
 
