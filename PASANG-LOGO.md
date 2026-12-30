@@ -4,17 +4,17 @@
 | File di paket ini | Salin ke |
 |---|---|
 | `public/logo.webp` | `public/logo.webp` |
-| `src/app/logo/icon.png` | `src/app/logo/icon.png` |
-| `src/app/logo/apple-icon.png` | `src/app/logo/apple-icon.png` |
-| `src/app/logo/favicon.ico` | `src/app/favicon.ico` |
+| `src/app/icon.png` | `src/app/icon.png` |
+| `src/app/apple-icon.png` | `src/app/apple-icon.png` |
+| `src/app/favicon.ico` | `src/app/favicon.ico` |
 
-Tiga file di `src/app/logo` otomatis dikenali Next.js sebagai ikon tab browser dan ikon layar utama iPhone. Tidak perlu mengubah kode lain.
+Tiga file di `src/app/` otomatis dikenali Next.js sebagai ikon tab browser dan ikon layar utama iPhone. Tidak perlu mengubah kode lain.
 
 ## 2. Ganti fungsi Logo
-Buka `src/components/Header.tsx`. Cari fungsi `export function logo()` dan ganti seluruhnya dengan:
+Buka `src/components/Header.tsx`. Cari fungsi `export function Logo()` dan ganti seluruhnya dengan:
 
 ```tsx
-export function logo() {
+export function Logo() {
   return (
     <span className="flex items-center gap-2.5 font-display font-black text-laut">
       {/* eslint-disable-next-line @next/next/no-img-element */}
