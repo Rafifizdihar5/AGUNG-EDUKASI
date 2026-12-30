@@ -17,7 +17,8 @@ const NAV = [
 export function Logo() {
   return (
     <span className="flex items-center gap-2.5 font-display font-black text-laut">
-      <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-langit text-sm text-white">AE</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo.webp" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full" />
       <span className="text-lg leading-none">Agung Edukasi</span>
     </span>
   );
